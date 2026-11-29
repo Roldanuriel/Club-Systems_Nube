@@ -19,17 +19,31 @@
       v-if="isMobile"
     ></div>
 
+    <!-- Botón para volver a mostrar el menú (solo escritorio) -->
+    <button
+      v-if="!isMobile && menuOculto"
+      class="mostrar-menu"
+      type="button"
+      aria-label="Mostrar menú"
+      title="Mostrar menú"
+      @click="menuOculto = false"
+    >
+      <span class="mostrar-menu-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h11M4 12h16M4 18h11"/>
+          <polyline points="17 9 20 12 17 15"/>
+        </svg>
+      </span>
+      <span class="mostrar-menu-label">Menú</span>
+    </button>
+
     <!-- Sidebar -->
     <div
       class="sidebar"
-      @mouseenter="!isMobile && (sidebarCollapsed=false)"
-      @mouseleave="replegarMenu($event)"
-      @focusin="!isMobile && (sidebarCollapsed=false)"
-      @focusout="replegarMenu($event)"
-      :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-mobile-open': sidebarOpen, 'sidebar-admin': isAdmin, 'sidebar-superadmin': isSuperAdmin }"
+      :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-oculto': menuOculto, 'sidebar-mobile-open': sidebarOpen, 'sidebar-admin': isAdmin, 'sidebar-superadmin': isSuperAdmin }"
     >
       <div class="sidebar-inner">
-        <header class="compact-identity"><div class="brand-symbol" aria-hidden="true"><i class="bi bi-layers"></i></div><div v-if="!sidebarCollapsed" class="identity-copy"><strong>Club Systems</strong><small>Gestión escolar</small></div><button v-if="!isMobile" class="identity-toggle" @click="sidebarCollapsed=!sidebarCollapsed" :aria-label="sidebarCollapsed ? 'Expandir menú' : 'Contraer menú'"><i class="bi bi-layout-sidebar"></i></button></header>
+        <header class="compact-identity"><div class="brand-symbol" aria-hidden="true"><i class="bi bi-layers"></i></div><div v-if="!sidebarCollapsed" class="identity-copy"><strong>Club Systems</strong><small>Gestión escolar</small></div><button v-if="!isMobile" class="identity-toggle" @click="menuOculto = !menuOculto" :aria-label="menuOculto ? 'Mostrar menú' : 'Ocultar menú'" :title="menuOculto ? 'Mostrar menú' : 'Ocultar menú'"><i class="bi" :class="menuOculto ? 'bi-list' : 'bi-layout-sidebar'"></i></button></header>
           <div class="account-summary"><span class="identity-mark">{{ getUserInitials() }}</span><div v-if="!sidebarCollapsed"><strong>{{ usuarioActual.nombre }} {{ usuarioActual.apellidoP }}</strong><small>{{ isSuperAdmin ? 'Superadministrador' : 'Administración' }}</small></div></div>
         <!-- Navigation Menu -->
         <nav v-if="isSuperAdmin" class="school-navigation" aria-label="Menú del superadministrador">
@@ -253,7 +267,7 @@
     </div>
 
     <!-- Contenido dinámico -->
-    <div class="content flex-grow-1 p-4 bg-light overflow-auto" :data-page="currentView">
+    <div class="content flex-grow-1 p-4 bg-light overflow-auto" :class="{ 'content-menu-oculto': menuOculto }" :data-page="currentView">
       <component
         :is="currentView" :key="currentView"
         :modo="{Pagos:'pagos',Adeudos:'adeudos',Solicitudes:'solicitudes'}[currentView]"
@@ -312,6 +326,7 @@ import Constancias from "../componentes/Constancias.vue";
 import Auditoria from "../componentes/Auditoria.vue";
 import Evaluaciones from "../componentes/Evaluaciones.vue";
 import Periodos from "../componentes/Periodos.vue";
+import ConfiguracionHorarios from "../componentes/ConfiguracionHorarios.vue";
 import Reinscripciones from "../componentes/Reinscripciones.vue";
 import Registros from "../componentes/Registros.vue";
 import { getClubs, getAlumnos, getUsuarios, createClub, updateClub, deleteClub, getMonitoresPorClub, getAllMonitoresWithClubs, getPeriodoActivo } from "../servicios/api";
@@ -332,6 +347,7 @@ export default {
     Auditoria,
     Evaluaciones,
     Periodos,
+    ConfiguracionHorarios,
     Reinscripciones,
     Registros
   },
@@ -357,8 +373,9 @@ export default {
       currentView: "Dashboard",
       toastVisible:false,errorVisible:false,toastTimer:null,errorTimer:null,
       grupoAbierto:"",
-      menuEscolar:[["Administración de usuarios",[["Gestion","Todos los usuarios","people"]]],["Gestión de alumnos",[["AlumnosSR","Carga de alumnos","person-plus"],["AlumnosR","Listado de alumnos","people-fill"],["Clubes","Clubes","grid"]]],["Procesos escolares",[["Listas","Listas","list-check"],["Evaluaciones","Evaluaciones","clipboard-check"],["Reinscripciones","Reinscripciones","arrow-repeat"]]],["Gestión financiera",[["Pagos","Registro de pagos","receipt"],["Adeudos","Adeudos","wallet2"]]],["Control escolar",[["Constancias","Emisión de constancias","file-earmark-check"],["Solicitudes","Solicitudes de constancias","file-earmark-text"]]],["Configuración escolar",[["Periodos","Periodos escolares","calendar3"]]],["Gestión documental",[["CargaFormatos","Carga de formatos","cloud-upload"]]],["Configuración",[["Auditoria","Auditoría","shield-check"],["ConfiguracionDocumental","Configuración documental","sliders"]]]],
+      menuEscolar:[["Administración de usuarios",[["Gestion","Todos los usuarios","people"]]],["Gestión de alumnos",[["AlumnosSR","Carga de alumnos","person-plus"],["AlumnosR","Listado de alumnos","people-fill"],["Clubes","Clubes","grid"]]],["Procesos escolares",[["Listas","Listas","list-check"],["Evaluaciones","Evaluaciones","clipboard-check"],["Reinscripciones","Reinscripciones","arrow-repeat"]]],["Gestión financiera",[["Pagos","Registro de pagos","receipt"],["Adeudos","Adeudos","wallet2"]]],["Control escolar",[["Constancias","Emisión de constancias","file-earmark-check"],["Solicitudes","Solicitudes de constancias","file-earmark-text"]]],["Configuración escolar",[["Periodos","Periodos escolares","calendar3"]]],["Gestión documental",[["CargaFormatos","Carga de formatos","cloud-upload"]]],["Configuración",[["Auditoria","Auditoría","shield-check"],["ConfiguracionHorarios","D\u00EDas y horarios","calendar2-week"],["ConfiguracionDocumental","Configuración documental","sliders"]]]],
       clubs: [],
+      clubsCargados: false,
       periodoActivo: null,
       carreras: [{
         id: 1,
@@ -413,7 +430,8 @@ export default {
       toastMsg: "",
       errorMsg: "",
       autoRefreshInterval: null,
-      sidebarCollapsed: true,
+      sidebarCollapsed: false,
+      menuOculto: false,
       sidebarOpen: false,
       isMobile: false
     };
@@ -427,12 +445,14 @@ export default {
     window.removeEventListener('resize', this.checkMobile);
   },
   methods: {
-    replegarMenu(e) { if(this.isMobile)return;const dentro=e.type==='focusout' ? e.currentTarget.contains(e.relatedTarget)||e.currentTarget.matches(':hover') : false;if(!dentro)this.sidebarCollapsed=true; },
-    abrirGrupo(nombre){if(this.sidebarCollapsed)this.sidebarCollapsed=false;this.grupoAbierto=this.grupoAbierto===nombre?'':nombre;},
+    abrirGrupo(nombre){this.grupoAbierto=this.grupoAbierto===nombre?'':nombre;},
     checkMobile() {
       this.isMobile = window.innerWidth <= 900;
-      if(this.isMobile)this.sidebarCollapsed=false;
-      if (!this.isMobile) {
+      if (this.isMobile) {
+        this.sidebarCollapsed = false;
+        this.menuOculto = false;
+        this.sidebarOpen = false;
+      } else {
         this.sidebarOpen = false;
       }
     },
@@ -471,7 +491,7 @@ export default {
       }
     },
     setView(view) {
-      if(['CargaFormatos','ConfiguracionDocumental'].includes(view)&&!this.isSuperAdmin)return;
+      if(['CargaFormatos','ConfiguracionDocumental','ConfiguracionHorarios'].includes(view)&&!this.isSuperAdmin)return;
       const grupo=this.menuEscolar.find(g=>g[1].some(i=>i[0]===view));if(grupo)this.grupoAbierto=grupo[0];
       if (view === 'Gestion' && !this.isSuperAdmin) {
         this.showError('Solo el superadministrador puede gestionar usuarios');
@@ -549,6 +569,7 @@ export default {
             });
           }
         }
+        this.clubsCargados = true;
       } catch (e) {
         this.showError(e.message || "No se pudo cargar clubs");
       }
@@ -581,10 +602,16 @@ export default {
     },
     async loadAlumnos() {
       try {
+        if (!this.clubsCargados) await this.loadClubs();
         const rows = await getAlumnos();
         // Mapear alumnos desde BD y resolver nombre de club y carrera por id
+        const norm = s => String(s ?? '').trim().toLowerCase();
         this.alumnos = rows.map(r => {
-          const clubObj = Array.isArray(this.clubs) ? this.clubs.find(c => c.id === Number(r.id_club)) : null;
+          const idClub = r.id_club != null ? Number(r.id_club) : null;
+          const clubObj = idClub != null
+            ? (this.clubs || []).find(c => Number(c.id) === idClub)
+            : (this.clubs || []).find(c => norm(c.nombre) === norm(r.club));
+          const idClubResuelto = clubObj ? Number(clubObj.id) : idClub;
           const carreraObj = Array.isArray(this.carreras) ? this.carreras.find(c => c.id === Number(r.carrera_id)) : null;
           return {
             id: r.id,
@@ -596,9 +623,9 @@ export default {
             control: r.numeroControl,
             telefono: r.telefono || '',
             // Guardamos tanto id como nombre para que el conteo por ID/nombre funcione
-            clubId: r.id_club != null ? Number(r.id_club) : null,
-            club_id: r.id_club != null ? Number(r.id_club) : null,
-            club: clubObj ? clubObj.nombre : '',
+            clubId: idClubResuelto,
+            club_id: idClubResuelto,
+            club: clubObj ? clubObj.nombre : (r.club || ''),
             opciones: [r.opcion_1, r.opcion_2, r.opcion_3].filter(Boolean),
             faltas: 0,
             asistencias: {}
@@ -699,7 +726,8 @@ export default {
         const current = this.clubs[index];
         if (!current || !current.id) throw new Error("Club sin id");
         await deleteClub(current.id);
-        await Promise.all([this.loadClubs(), this.loadAlumnos()]);
+        await this.loadClubs();
+        await this.loadAlumnos();
         this.logAction(actor, "Eliminar", "club", `Se eliminó el club "${current.nombre}"`);
         this.showToast("Club eliminado");
       } catch (e) {
@@ -866,7 +894,8 @@ export default {
     }
     const usuarioValido = await this.cargarUsuarioActual();
     if (!usuarioValido) return;
-    await Promise.all([this.loadClubs(), this.loadUsuarios()]);
+    await this.loadClubs();
+    await this.loadUsuarios();
     await this.loadAlumnos();
     await this.cargarPeriodoActivo();
     await this.loadAuditoria();
@@ -874,7 +903,10 @@ export default {
     // Auto-refresh cada 10 segundos
     this.autoRefreshInterval = setInterval(async () => {
       try {
-        await Promise.all([this.loadClubs(), this.loadUsuarios(), this.loadAlumnos(), this.cargarPeriodoActivo()]);
+        await this.loadClubs();
+        await this.loadUsuarios();
+        await this.loadAlumnos();
+        await this.cargarPeriodoActivo();
       } catch (e) {
         // Silencioso - no mostrar errores en auto-refresh
       }

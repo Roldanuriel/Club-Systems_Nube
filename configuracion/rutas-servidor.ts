@@ -11,6 +11,8 @@ export const rutasServidor = [
   { route: '/api/constancias', method: 'get' as const, handler: archivo('../servidor/operaciones/constancias.obtener.ts') },
   { route: '/api/asistencias', method: 'get' as const, handler: archivo('../servidor/operaciones/asistencias.obtener.ts') },
   { route: '/api/asistencias', method: 'post' as const, handler: archivo('../servidor/operaciones/asistencias.guardar.ts') },
+  { route: '/api/asistencias/generar', method: 'post' as const, handler: archivo('../servidor/operaciones/asistencias.generar.ts') },
+  { route: '/api/asistencias/generar', method: 'get' as const, handler: archivo('../servidor/operaciones/asistencias.generar.ts') },
   { route: '/api/asistencias', method: 'put' as const, handler: archivo('../servidor/operaciones/asistencias.actualizar.ts') },
   { route: '/api/auditoria', method: 'get' as const, handler: archivo('../servidor/operaciones/auditoria.obtener.ts') },
   { route: '/api/carreras', method: 'get' as const, handler: archivo('../servidor/operaciones/carreras.obtener.ts') },

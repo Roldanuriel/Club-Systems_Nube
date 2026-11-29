@@ -8,7 +8,7 @@
       </div>
       <div>
         <h4 class="text-primary mb-2">Registro de Asistencias</h4>
-        <p><strong>Usuario:</strong> {{ usuarioActual.nombre }} {{ usuarioActual.apellidoP }}</p>
+        <p><strong>Usuario:</strong> {{ nombreCompleto(usuarioActual) }}</p>
         <p>
           <strong>Club asignado:</strong>
           <span v-if="usuarioActual.club_nombre">{{ usuarioActual.club_nombre }}</span>
@@ -38,6 +38,7 @@
     <!-- CONTENEDOR DE ASISTENCIAS -->
     <div class="card attendance-card shadow-sm p-3 flex-grow-1">
       <h5 class="text-secondary mb-3">Asistencias del Club</h5>
+      <p v-if="calendario && calendario.fechas && calendario.fechas.length" class="monitor-fechas-linea"><strong>Fechas de actividades:</strong> {{ resumenFechasPorMes(calendario.fechas) }}</p>
 
       <!-- TABLA DE ASISTENCIAS SIEMPRE VISIBLE PARA MOSTRAR FECHAS -->
       <div v-if="fechasData.length" class="mobile-date-navigation" aria-label="Mover fechas">
@@ -49,7 +50,7 @@
       <div v-if="alumnosClub.length" class="mobile-student-names" aria-label="Nombres de alumnos">
         <div class="mobile-student-names__header">Nombre</div>
         <div v-for="(alumno, index) in alumnosClub" :key="`mobile-name-${index}`" class="mobile-student-names__item">
-          {{ alumno.nombre }} {{ alumno.apellidoP }}
+          {{ nombreCompleto(alumno) }}
         </div>
       </div>
       <div ref="attendanceScroll" class="attendance-table-scroll" tabindex="0" role="region" aria-label="Lista de estudiantes y asistencias, desplazable">
@@ -57,7 +58,7 @@
          <thead class="text-center modern-table-header">
            <tr>
              <th class="header-cell">Nombre</th>
-             <th v-for="fecha in fechasData" :key="fecha" class="header-cell date-cell">{{ fechaCorta(fecha) }}</th>
+             <th v-for="fecha in fechasData" :key="fecha" class="header-cell date-cell" :class="{'fecha-especial':fechasMeta[fecha] && fechasMeta[fecha].tipo!=='Club'}" :aria-label="fechaConMes(fecha) + (fechasMeta[fecha]?.nombre ? ' · '+fechasMeta[fecha].tipo+': '+fechasMeta[fecha].nombre : '')" :title="fechaConMes(fecha) + (fechasMeta[fecha]?.nombre ? ' · '+fechasMeta[fecha].tipo+': '+fechasMeta[fecha].nombre : '')">{{ fechaCortaConMes(fecha) }}<small v-if="fechasMeta[fecha] && fechasMeta[fecha].tipo!=='Club'"> *</small></th>
              <th class="header-cell">Estatus</th>
              <th class="header-cell">Evaluación</th>
            </tr>
@@ -69,9 +70,9 @@
             </td>
           </tr>
           <tr v-else v-for="(alumno, index) in alumnosClub" :key="index">
-            <td class="student-name">{{ alumno.nombre }} {{ alumno.apellidoP }}</td>
+            <td class="student-name">{{ nombreCompleto(alumno) }}</td>
             <td v-for="fecha in fechasData" :key="fecha" class="text-center date-cell">
-              <label class="attendance-tap-target" :aria-label="`Asistencia de ${alumno.nombre} para ${fecha}`">
+              <label class="attendance-tap-target" :aria-label="`Asistencia de ${nombreCompleto(alumno)} para ${fechaConMes(fecha)}`">
                 <input
                   type="checkbox"
                   v-model="alumno.asistencias[fecha]"
@@ -216,6 +217,8 @@
 <script>
 import { revisarAsistencia } from '../servicios/acreditacion.js';
 import api from '../servicios/cliente-http';
+import { fechasListas, fechaCortaConMes as fechaCortaConMesTexto, resumenFechasPorMes as resumenFechasTexto } from '../servicios/calendario-listas';
+import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 import axios from "axios";
 import { getPeriodoActivo, getAsistenciasPorClub, actualizarAsistencia, getAlumnos, saveEvaluacion, getEvaluatedStudents, getClubs } from "../servicios/api";
 import { BACKEND } from "../servicios/direccion-servidor";
@@ -245,6 +248,8 @@ export default {
       },
       alumnosData: [],
       fechasData: [],
+      fechasMeta: {},
+      calendario: null,
       showEvalModal: false,
       currentStudent: null,
       evaluados: [],
@@ -273,8 +278,9 @@ export default {
     alumnosClub() {
       return (this.alumnosData || []).map(a => {
         if (!a.asistencias) a.asistencias = {};
+        const hoy = this.fechaActualLocal();
         this.fechasData.forEach(f => {
-          if (!(f in a.asistencias)) a.asistencias[f] = false;
+          if (f <= hoy && !(f in a.asistencias)) a.asistencias[f] = false;
         });
         a.faltas = Object.values(a.asistencias).filter(v => v === false).length;
         return a;
@@ -290,9 +296,20 @@ export default {
       const destino = Math.min(limite, Math.max(0, contenedor.scrollLeft + distancia));
       contenedor.scrollLeft = destino;
     },
+    nombreCompleto(persona) {
+      return nombreCompletoTexto(persona);
+    },
+    fechaConMes(fecha) {
+      return fechaConMesTexto(fecha);
+    },
+    resumenFechasPorMes(fechas) {
+      return resumenFechasTexto(fechas);
+    },
     fechaCorta(fecha) {
-      const partes = String(fecha || '').slice(0, 10).split('-');
-      return partes.length === 3 ? `${partes[2]}/${partes[1]}` : fecha;
+      return fechaCortaConMesTexto(fecha);
+    },
+    fechaCortaConMes(fecha) {
+      return fechaCortaConMesTexto(fecha);
     },
     fechaActualLocal() {
       const hoy = new Date();
@@ -354,6 +371,24 @@ export default {
         // Silencioso en producción
       }
     },
+    async cargarCalendario() {
+      try {
+        const { data } = await api.get('/config?clave=listas_calendario');
+        const raw = data.data?.valor ? JSON.parse(data.data.valor) : null;
+        if (!raw || !this.periodoActivo || String(raw.periodo_id) !== String(this.periodoActivo.id)) return;
+        let fechas = [];
+        try {
+          fechas = fechasListas(raw, raw.dias || []);
+        } catch (e) {
+          fechas = Array.isArray(raw.fechas) ? raw.fechas : [];
+        }
+        this.calendario = { ...raw, fechas };
+        this.fechasMeta = Object.fromEntries(fechas.map(f => [f.fecha, f]));
+      } catch (e) {
+        this.calendario = null;
+        this.fechasMeta = {};
+      }
+    },
     async loadAsistencias() {
       const clubId = this.usuarioActual.club_asignado;
       if (!clubId) return;
@@ -373,8 +408,9 @@ export default {
           // Silencioso
         }
         const data = await getAsistenciasPorClub(clubId);
-        const nuevasFechas = Array.isArray(data.fechas) ? data.fechas : [];
-        this.fechasData = [...new Set([...this.fechasData, ...nuevasFechas])].sort();
+        const apiFechas = Array.isArray(data.fechas) ? data.fechas : [];
+        const canonicas = (this.calendario?.fechas || []).map(f => f.fecha);
+        this.fechasData = canonicas.length ? [...new Set(canonicas)].sort() : [...new Set(apiFechas)].sort();
         const alumnos = Array.isArray(data.alumnos) && data.alumnos.length ? data.alumnos : alumnosClub;
         const asist = data.asistencias || {};
         this.alumnosData = (alumnos || []).map(al => {
@@ -383,8 +419,9 @@ export default {
           Object.keys(rawMap).forEach(f => {
             map[f] = rawMap[f] == 1;
           });
+          const hoy = this.fechaActualLocal();
           this.fechasData.forEach(fecha => {
-            if (!(fecha in map)) map[fecha] = false;
+            if (fecha <= hoy && !(fecha in map)) map[fecha] = false;
           });
           return {
             ...al,
@@ -410,7 +447,7 @@ export default {
       }
     },
     isEvaluated(alumno) {
-      const nombreFull = `${alumno.nombre} ${alumno.apellidoP} ${alumno.apellidoM || ''}`.trim();
+      const nombreFull = nombreCompletoTexto(alumno);
       function normalize(s) {
         if (!s) return '';
         const from = s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
@@ -479,7 +516,7 @@ export default {
       const clubName = alumno.club || this.alumnosData[0]?.club || this.usuarioActual.club_nombre || 'Sin Club';
       this.evalForm = {
         alumno_id: Number(alumno.id),
-        nombre_estudiante: `${alumno.nombre} ${alumno.apellidoP} ${alumno.apellidoM || ''}`.trim(),
+        nombre_estudiante: nombreCompletoTexto(alumno),
         nombre_club: clubName,
         periodo_realizacion: new Date().toISOString().split('T')[0],
         criterio_1: null,
@@ -527,6 +564,7 @@ export default {
     this.periodoActivo = (await getPeriodoActivo()).data;
     const cfg=(await api.get('/config',{params:{clave:'evaluacion_config_'+this.periodoActivo?.id}})).data.data;
     if(cfg?.valor){const e=JSON.parse(cfg.valor);this.criteriosList=e.preguntas;this.pesosEvaluacion=e.pesos;}
+    await this.cargarCalendario();
     await this.cargarUsuarioActual();
     await this.loadAsistencias();
     // Auto-refresco cada 10 segundos

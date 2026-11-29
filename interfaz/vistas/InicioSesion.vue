@@ -17,11 +17,11 @@
         <Transition name="aviso"><p v-if="errorMessage" class="error-acceso" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ errorMessage }}</span></p></Transition>
         <div class="campo">
           <label for="usuario-acceso">Usuario</label>
-          <div class="entrada"><i class="bi bi-person" aria-hidden="true"></i><input id="usuario-acceso" v-model="usuario" type="text" placeholder="Ingresa tu usuario" maxlength="8" @input="sanitizeUsuario" required autocomplete="username" autocapitalize="none" :spellcheck="false" /></div>
+          <div class="entrada"><i class="bi bi-person" aria-hidden="true"></i><input id="usuario-acceso" v-model="usuario" type="text" placeholder="Ingresa tu usuario" maxlength="8" @input="sanitizeUsuario" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="true" lang="es-MX" data-lpignore="true" data-1p-ignore="true" data-form-type="other" /></div>
         </div>
         <div class="campo">
           <label for="clave-acceso">Contraseña</label>
-          <div class="entrada"><i class="bi bi-lock" aria-hidden="true"></i><input id="clave-acceso" v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Ingresa tu contraseña" minlength="8" required autocomplete="current-password" /><button type="button" class="mostrar-clave" :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" :aria-pressed="showPassword" @click="showPassword = !showPassword"><i class="bi" :class="showPassword ? 'bi-eye' : 'bi-eye-slash'" aria-hidden="true"></i></button></div>
+          <div class="entrada"><i class="bi bi-lock" aria-hidden="true"></i><input id="clave-acceso" v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Ingresa tu contraseña" minlength="8" required autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" /><button type="button" class="mostrar-clave" :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" :aria-pressed="showPassword" @click="showPassword = !showPassword"><i class="bi" :class="showPassword ? 'bi-eye' : 'bi-eye-slash'" aria-hidden="true"></i></button></div>
         </div>
         <button type="button" class="recuperar" @click="showForgotPassword">¿Olvidaste tu contraseña?</button>
         <button type="submit" class="entrar" :disabled="isLoading"><span>{{ isLoading ? 'Iniciando sesión…' : 'Iniciar sesión' }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>

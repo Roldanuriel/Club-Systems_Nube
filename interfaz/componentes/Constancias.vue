@@ -6,7 +6,7 @@
 
     <label>Periodo escolar<select v-model="periodoSeleccionado" class="form-select mb-3"><option value="">Todos los periodos</option><option v-for="p in periodosDisponibles" :key="p.id" :value="p.id">{{p.nombre}}</option></select></label>
     <div class="d-flex gap-3 align-items-center mb-4"><button class="btn btn-primary" :disabled="exportando" @click="downloadAll">{{ exportando ? 'Generando archivos…' : 'Descargar todas las constancias (ZIP)' }}</button><span v-if="exportando" role="status">Espera a que termine la descarga.</span></div>
-    <div class="row g-3"><div v-for="club in sortedClubs" :key="club.id" class="col-md-6 col-xl-4"><article class="card h-100 border-0 shadow-sm"><div class="card-body"><h5>{{ club.nombre }}</h5><p class="text-muted">{{ filteredAlumnos(club.nombre).filter(a=>isAcreditado(a)).length }} constancias disponibles</p><button class="btn btn-outline-primary" :disabled="exportando || !filteredAlumnos(club.nombre).some(a=>isAcreditado(a))" @click="descargarTodasConstanciasClub(club.nombre)">Descargar club (ZIP)</button><details class="mt-3"><summary>Descargar una constancia</summary><div v-for="a in filteredAlumnos(club.nombre).filter(a=>isAcreditado(a))" :key="a.id" class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom"><span>{{ a.nombre }} {{ a.apellidoP }} · {{ a.numeroControl || a.control }}</span><button class="btn btn-sm btn-outline-primary" :disabled="exportando" @click="descargarIndividual(a,club.nombre)">PDF</button></div></details></div></article></div></div>
+    <div class="row g-3"><div v-for="club in sortedClubs" :key="club.id" class="col-md-6 col-xl-4"><article class="card h-100 border-0 shadow-sm"><div class="card-body"><h5>{{ club.nombre }}</h5><p class="text-muted">{{ filteredAlumnos(club.nombre).filter(a=>isAcreditado(a)).length }} constancias disponibles</p><button class="btn btn-outline-primary" :disabled="exportando || !filteredAlumnos(club.nombre).some(a=>isAcreditado(a))" @click="descargarTodasConstanciasClub(club.nombre)">Descargar club (ZIP)</button><details class="mt-3"><summary>Descargar una constancia</summary><div v-for="a in filteredAlumnos(club.nombre).filter(a=>isAcreditado(a))" :key="a.id" class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom"><span>{{ nombreCompleto(a) }} · {{ a.numeroControl || a.control }}</span><button class="btn btn-sm btn-outline-primary" :disabled="exportando" @click="descargarIndividual(a,club.nombre)">PDF</button></div></details></div></article></div></div>
     <p v-if="!sortedClubs.length" class="text-muted">No hay clubes disponibles.</p>
     <!-- Modal/Vista previa imprimible -->
     <div v-if="previewData" class="print-preview generator-only-preview">
@@ -184,6 +184,7 @@
 import api from "../servicios/cliente-http";
 import { getAsistenciasPorClub, getEvaluacion, getFirmas, saveConfig } from "../servicios/api";
 import JSZip from 'jszip';
+import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 export default {
   name: "Constancias",
   props: {
@@ -491,7 +492,7 @@ export default {
       const desempeno=['INSUFICIENTE','SUFICIENTE','BUENO','NOTABLE','EXCELENTE'][Number(validado.nivel_desempeno)];
       const valorNumerico=Number(validado.valor_numerico);
       const data = {
-        estudianteNombre: `${alumno.nombre} ${alumno.apellidoP} ${alumno.apellidoM || ''}`.trim(),
+        estudianteNombre: nombreCompletoTexto(alumno),
         numeroControl: alumno.numeroControl || alumno.control || 'SIN CONTROL',
         carrera: alumno.carrera || (this.carreras && this.carreras[0] ? this.carreras[0].nombre : 'SIN CARRERA'),
         club: (alumno.club || clubNombre || '').toLowerCase(),
@@ -520,7 +521,7 @@ export default {
       const faltas = Number(alumno?.faltas ?? 0);
       const desempeno = ['INSUFICIENTE','SUFICIENTE','BUENO','NOTABLE','EXCELENTE'][Number(alumno.nivel_desempeno)];
       this.previewData = {
-        estudianteNombre: `${alumno?.nombre || ''} ${alumno?.apellidoP || ''} ${alumno?.apellidoM || ''}`.replace(/\s+/g, ' ').trim(),
+        estudianteNombre: nombreCompletoTexto(alumno),
         numeroControl: alumno?.numeroControl || alumno?.control || 'SIN CONTROL',
         carrera: alumno?.carrera_nombre || alumno?.carrera || 'SIN CARRERA',
         club: String(club?.nombre || '').toLowerCase(),
@@ -713,6 +714,9 @@ export default {
         .firmas .nombre { font-weight: bold; }
         .firmas .cargo { font-size: 11px; }
       `;
+    },
+    nombreCompleto(alumno) {
+      return nombreCompletoTexto(alumno);
     },
     formatNombre(u) {
       if (!u) return '';

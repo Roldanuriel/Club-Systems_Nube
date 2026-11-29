@@ -47,7 +47,7 @@
 
     <div v-if="!modalOnly && clubSeleccionado" class="card border-0 shadow-sm mt-4">
       <div class="card-header text-white d-flex justify-content-between align-items-center" style="background:var(--brand)">
-        <strong>{{ clubSeleccionado.nombre }} — Lista y asistencias</strong>
+        <strong>{{ clubSeleccionado.nombre }} — Lista y asistencias · Monitor(a): {{ monitorClub(clubSeleccionado) }}</strong>
         <button class="btn btn-sm btn-light" @click="clubSeleccionado = null">Cerrar</button>
       </div>
       <div class="card-body">
@@ -65,45 +65,267 @@
       </div>
     </div>
 
-    <!-- Modal agregar/editar -->
-    <div class="modal fade" id="modalClubsR" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content club-editor">
-          <div v-if="!confirmarEdicion" class="modal-header">
-            <h5 class="modal-title">{{ editingIndex === null ? 'Agregar nuevo club' : 'Editar club' }}</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-          </div>
-          <div v-if="!confirmarEdicion" class="modal-body">
-            <p class="editor-intro">Define la actividad y su capacidad. Todos los campos son obligatorios.</p>
-            <p v-if="formError" class="alert alert-danger" role="alert">{{ formError }}</p>
-            <div class="mb-2">
-              <label class="form-label mb-1 fw-semibold" for="club-nombre">Nombre del club <span class="text-danger" aria-hidden="true">*</span></label>
-              <input v-model="localClub.nombre" id="club-nombre" required :aria-invalid="intentado && !!erroresCampo.nombre" :class="{'is-invalid':intentado && erroresCampo.nombre}" spellcheck="true" lang="es" autocorrect="on" autocomplete="on" list="nombres-clubes" class="form-control" placeholder="Ej: Danza Folclórica" @input="soloTextoClub" />
-              <datalist id="nombres-clubes"><option v-for="n in ['Ajedrez','Atletismo','Basquetbol','Danza Folclórica','Fútbol','Música','Teatro','Voleibol']" :key="n" :value="n" /></datalist><div class="form-text">Solo letras y espacios. Cada palabra debe iniciar con mayúscula.</div>
+    <!-- Modal agregar/editar: flujo de registro unificado -->
+    <div class="modal fade asistente-register-modal" id="modalClubsR" tabindex="-1" aria-labelledby="asistente-register-title">
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content asistente-editor">
+          <template v-if="!confirmarEdicion">
+            <div class="modal-header asistente-register-header">
+              <div class="asistente-header-left">
+                <div class="asistente-logo-mark" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="16" cy="10" r="5" stroke="currentColor" stroke-width="2"/>
+                    <path d="M6 28C6 23.0294 10.0294 19 15 19C19.9706 19 24 23.0294 24 28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="24" cy="8" r="1.5" fill="currentColor" opacity="0.4"/>
+                    <circle cx="8" cy="8" r="1.5" fill="currentColor" opacity="0.4"/>
+                  </svg>
+                </div>
+                <div class="asistente-header-text">
+                  <h5 class="modal-title" id="asistente-register-title">{{ editingIndex === null ? 'Registro de Club' : 'Editar Club' }}</h5>
+                  <p class="asistente-header-subtitle">Sistema de Gestión de Clubes Estudiantiles</p>
+                </div>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+
+              <div class="asistente-step-navigation" aria-label="Progreso del registro">
+                <div class="asistente-step-track">
+                  <div v-for="n in 3" :key="n" class="asistente-step-dot-wrapper">
+                    <div class="asistente-step-dot" :class="{ 'asistente-step-current': currentStep === n, 'asistente-step-done': currentStep > n }">
+                      <span v-if="currentStep <= n" class="asistente-dot-number">{{ n }}</span>
+                      <svg v-else class="asistente-dot-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </div>
+                    <span class="asistente-step-label-mini">{{ ['Tipo', 'Detalles', 'Confirmar'][n - 1] }}</span>
+                  </div>
+                  <div class="asistente-connector-lines">
+                    <div class="asistente-connector" :class="{ 'asistente-connector-filled': currentStep > 1 }"></div>
+                    <div class="asistente-connector" :class="{ 'asistente-connector-filled': currentStep > 2 }"></div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="mb-2">
-              <label class="form-label mb-1 fw-semibold" for="club-tipo">Tipo de club <span class="text-danger" aria-hidden="true">*</span></label>
-              <select v-model="localClub.tipo" id="club-tipo" required :aria-invalid="intentado && !!erroresCampo.tipo" :class="{'is-invalid':intentado && erroresCampo.tipo}" class="form-select">
-                <option value="CULTURAL">Cultural (danza, teatro, música…)</option>
-                <option value="DEPORTIVO">Deportivo (fútbol, voleibol, basquetbol…)</option>
-              </select>
-              <div class="form-text">Selecciona la categoría que corresponde a la actividad del club.</div>
+
+            <div class="asistente-workspace-divider"></div>
+
+            <div class="modal-body asistente-register-body">
+              <transition name="asistente-fade">
+                <div v-if="formError" class="asistente-error-banner" role="alert">
+                  <span class="asistente-banner-icon" aria-hidden="true">!</span>
+                  <span>{{ formError }}</span>
+                  <button type="button" class="asistente-banner-dismiss" @click="formError = ''" aria-label="Cerrar aviso">×</button>
+                </div>
+              </transition>
+
+              <transition name="asistente-step-slide" mode="out-in">
+                <div v-if="currentStep === 1" key="asistente-step-1" class="asistente-form-step-panel">
+                  <div class="asistente-centered-content">
+                    <div class="asistente-section-header centered">
+                      <h3 class="asistente-section-title">Tipo de club</h3>
+                      <span class="asistente-section-badge">Paso 1 de 3</span>
+                    </div>
+
+                    <div class="asistente-type-selector" role="radiogroup" aria-label="Tipo de club">
+                      <div
+                        v-for="tipo in tiposClub"
+                        :key="tipo.valor"
+                        class="asistente-type-card"
+                        :class="{ 'asistente-type-active': localClub.tipo === tipo.valor }"
+                        role="radio"
+                        :aria-checked="localClub.tipo === tipo.valor"
+                        tabindex="0"
+                        @click="localClub.tipo = tipo.valor"
+                        @keydown.enter.prevent="localClub.tipo = tipo.valor"
+                        @keydown.space.prevent="localClub.tipo = tipo.valor"
+                      >
+                        <div class="asistente-type-icon-wrap" :class="{ 'asistente-icon-active': localClub.tipo === tipo.valor }">
+                          <svg v-if="tipo.valor === 'CULTURAL'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
+                            <path d="M3 14l4-8 3 5 2-3 5 6H3z" stroke-linejoin="round"/>
+                            <circle cx="15" cy="5" r="2"/>
+                          </svg>
+                          <svg v-else viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
+                            <circle cx="10" cy="10" r="7"/>
+                            <path d="M10 3v14M3 10h14M5 5l10 10M15 5L5 15"/>
+                          </svg>
+                        </div>
+                        <div class="asistente-type-info">
+                          <span class="asistente-type-name">{{ tipo.nombre }}</span>
+                          <span class="asistente-type-desc">{{ tipo.descripcion }}</span>
+                        </div>
+                        <div class="asistente-type-radio" :class="{ 'asistente-radio-checked': localClub.tipo === tipo.valor }">
+                          <div class="asistente-radio-dot"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="asistente-step-hint">Selecciona la categoría que corresponde a la actividad del club. Podrás cambiarla antes de confirmar.</p>
+                  </div>
+                </div>
+
+                <div v-else-if="currentStep === 2" key="asistente-step-2" class="asistente-form-step-panel">
+                  <div class="asistente-step-content-grid">
+                    <aside class="asistente-preview-col" aria-hidden="true">
+                      <div class="asistente-preview-card">
+                        <div class="asistente-preview-icon">
+                          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="24" cy="17" r="9"/>
+                            <path d="M7 42C7 33.1634 14.1634 26 23 26C31.8366 26 39 33.1634 39 42" stroke-linecap="round"/>
+                          </svg>
+                        </div>
+                        <strong>{{ localClub.nombre || 'Nombre del club' }}</strong>
+                        <span class="asistente-preview-pill" :class="localClub.tipo === 'DEPORTIVO' ? 'asistente-pill-secondary' : 'asistente-pill-primary'">
+                          {{ localClub.tipo === 'DEPORTIVO' ? 'Deportivo' : 'Cultural' }}
+                        </span>
+                        <p>{{ localClub.descripcion || 'La descripción aparecerá aquí.' }}</p>
+                        <div class="asistente-preview-cupo"><span>Cupo máximo</span><strong>{{ localClub.cupo || '—' }}</strong></div>
+                      </div>
+                    </aside>
+
+                    <div class="asistente-fields-col">
+                      <div class="asistente-section-header">
+                        <h3 class="asistente-section-title">Datos del club</h3>
+                        <span class="asistente-section-badge">Paso 2 de 3</span>
+                      </div>
+
+                      <div class="asistente-form-grid">
+                        <div class="asistente-form-field asistente-field-full">
+                          <label class="asistente-field-label" for="asistente-nombre">Nombre del club <span class="asistente-required">*</span></label>
+                          <input
+                            v-model="localClub.nombre"
+                            id="asistente-nombre"
+                            class="asistente-field-input"
+                            :class="{ 'asistente-field-invalid': intentado && erroresCampo.nombre }"
+                            type="text"
+                            placeholder="Ej: Danza Folclórica"
+                            spellcheck="true"
+                            lang="es-MX"
+                            autocorrect="off"
+                            autocomplete="off"
+                            data-lpignore="true"
+                            data-1p-ignore="true"
+                            data-form-type="other"
+                            :aria-invalid="intentado && !!erroresCampo.nombre"
+                            @input="soloTextoClub"
+                          />
+                          <small class="asistente-field-hint">Solo letras y espacios. Cada palabra debe iniciar con mayúscula.</small>
+                        </div>
+
+                        <div class="asistente-form-field">
+                          <label class="asistente-field-label" for="asistente-cupo">Cupo máximo <span class="asistente-required">*</span></label>
+                          <input
+                            v-model.number="localClub.cupo"
+                            id="asistente-cupo"
+                            class="asistente-field-input"
+                            :class="{ 'asistente-field-invalid': intentado && erroresCampo.cupo }"
+                            type="number"
+                            inputmode="numeric"
+                            min="1"
+                            max="50"
+                            placeholder="Ej: 25"
+                            :aria-invalid="intentado && !!erroresCampo.cupo"
+                          />
+                          <small class="asistente-field-hint">Número entero entre 1 y 50.</small>
+                        </div>
+
+                        <div class="asistente-form-field asistente-field-full">
+                          <label class="asistente-field-label" for="asistente-descripcion">Descripción <span class="asistente-required">*</span></label>
+                          <textarea
+                            v-model="localClub.descripcion"
+                            id="asistente-descripcion"
+                            class="asistente-field-input asistente-field-textarea"
+                            :class="{ 'asistente-field-invalid': intentado && erroresCampo.descripcion }"
+                            rows="3"
+                            placeholder="Ej: Grupo De Baile Tradicional"
+                            spellcheck="true"
+                            lang="es-MX"
+                            autocorrect="off"
+                            autocomplete="off"
+                            data-lpignore="true"
+                            data-1p-ignore="true"
+                            data-form-type="other"
+                            :aria-invalid="intentado && !!erroresCampo.descripcion"
+                            @input="soloTextoDescripcion"
+                          ></textarea>
+                          <small class="asistente-field-hint">Descripción breve de la actividad que realiza el club.</small>
+                        </div>
+                      </div>
+
+                      <div class="asistente-info-banner">
+                        <span aria-hidden="true">i</span>
+                        <p>El tipo seleccionado se muestra en el resumen. Revisa que la información sea correcta antes de guardar.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-else key="asistente-step-3" class="asistente-form-step-panel">
+                  <div class="asistente-summary-center">
+                    <div class="asistente-summary-icon">
+                      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="4" y="4" width="48" height="48" rx="12" ry="12"/>
+                        <path d="M20 28L24 32L36 20" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <h3 class="asistente-summary-title">Confirmar registro</h3>
+                    <p class="asistente-summary-subtitle">Revisa los datos antes de continuar</p>
+
+                    <div class="asistente-summary-cards">
+                      <div class="asistente-summary-card">
+                        <span class="asistente-summary-label">Nombre del club</span>
+                        <span class="asistente-summary-value">{{ formatearTitulo(localClub.nombre) || '—' }}</span>
+                      </div>
+                      <div class="asistente-summary-card">
+                        <span class="asistente-summary-label">Tipo de club</span>
+                        <span class="asistente-summary-value">
+                          <span class="asistente-type-pill" :class="localClub.tipo === 'DEPORTIVO' ? 'asistente-pill-secondary' : 'asistente-pill-primary'">
+                            {{ localClub.tipo === 'DEPORTIVO' ? 'Deportivo' : 'Cultural' }}
+                          </span>
+                        </span>
+                      </div>
+                      <div class="asistente-summary-card">
+                        <span class="asistente-summary-label">Descripción</span>
+                        <span class="asistente-summary-value">{{ formatearTitulo(localClub.descripcion) || '—' }}</span>
+                      </div>
+                      <div class="asistente-summary-card">
+                        <span class="asistente-summary-label">Cupo máximo</span>
+                        <span class="asistente-summary-value asistente-code-style">{{ localClub.cupo }}</span>
+                      </div>
+                    </div>
+
+                    <div class="asistente-summary-footer">
+                      <p>Al confirmar, se {{ editingIndex === null ? 'creará el club con' : 'actualizará el club con' }} los datos mostrados.</p>
+                    </div>
+                  </div>
+                </div>
+              </transition>
             </div>
-            <div class="mb-2">
-              <label class="form-label mb-1 fw-semibold" for="club-descripcion">Descripción <span class="text-danger" aria-hidden="true">*</span></label>
-              <input v-model="localClub.descripcion" id="club-descripcion" required :aria-invalid="intentado && !!erroresCampo.descripcion" :class="{'is-invalid':intentado && erroresCampo.descripcion}" spellcheck="true" lang="es" autocorrect="on" autocomplete="on" class="form-control" placeholder="Ej: Grupo De Baile Tradicional" @input="soloTextoDescripcion" />
-              <div class="form-text">Descripción breve de la actividad que realiza el club.</div>
+
+            <div class="asistente-register-footer">
+              <button v-if="currentStep > 1" type="button" class="asistente-footer-btn asistente-back-btn" @click="prevStep">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4L5 9L11 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Atrás
+              </button>
+              <span v-else></span>
+
+              <button type="button" class="asistente-cancel-link" data-bs-dismiss="modal">Cancelar</button>
+
+              <button v-if="currentStep < 3" type="button" class="asistente-footer-btn asistente-next-btn" @click="nextStep">
+                Continuar
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4L13 9L7 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button v-else type="button" class="asistente-footer-btn asistente-confirm-btn" @click="saveClub()">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 1.5C13.1421 1.5 16.5 4.85786 16.5 9C16.5 13.1421 13.1421 16.5 9 16.5C4.85786 16.5 1.5 13.1421 1.5 9C1.5 4.85786 4.85786 1.5 9 1.5Z"/><path d="M6.25 9L7.75 10.5L11.75 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {{ editingIndex === null ? 'Confirmar registro' : 'Guardar cambios' }}
+              </button>
             </div>
-            <div class="mb-2">
-              <label class="form-label mb-1 fw-semibold" for="club-cupo">Cupo máximo <span class="text-danger" aria-hidden="true">*</span></label>
-              <input v-model.number="localClub.cupo" id="club-cupo" required :aria-invalid="intentado && !!erroresCampo.cupo" :class="{'is-invalid':intentado && erroresCampo.cupo}" type="number" min="1" max="50" class="form-control" placeholder="Ej: 25" />
-              <div class="form-text">Número máximo de alumnos permitidos (entre 1 y 50).</div>
-            </div>
-          </div>
-          <div v-if="confirmarEdicion" class="edit-confirmation" role="alert"><i class="bi bi-exclamation-triangle-fill confirmation-symbol" aria-hidden="true"></i><strong>¿Estás seguro de guardar los cambios?</strong><p>Se actualizará la información de este club.</p><button class="btn btn-outline-secondary me-2" @click="confirmarEdicion=false">Seguir editando</button><button class="btn btn-warning" @click="saveClub(true)">Sí, guardar cambios</button></div>
-          <div v-if="!confirmarEdicion" class="modal-footer">
-            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button v-if="!confirmarEdicion" class="btn btn-primary" @click="saveClub()">{{ editingIndex === null ? 'Guardar' : 'Actualizar' }}</button>
+          </template>
+
+          <div v-else class="edit-confirmation" role="alert">
+            <i class="bi bi-exclamation-triangle-fill confirmation-symbol" aria-hidden="true"></i>
+            <strong>¿Estás seguro de guardar los cambios?</strong>
+            <p>Se actualizará la información de este club.</p>
+            <button class="btn btn-outline-secondary me-2" @click="confirmarEdicion=false">Seguir editando</button>
+            <button class="btn btn-warning" @click="saveClub(true)">Sí, guardar cambios</button>
           </div>
         </div>
       </div>
@@ -112,7 +334,7 @@
     <!-- Confirm delete modal -->
     <div class="modal fade" id="confirmDeleteClub" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content club-editor">
+        <div class="modal-content asistente-editor">
           <div class="modal-header bg-danger text-white">
             <h5 class="modal-title">Confirmar eliminación</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -133,6 +355,8 @@
 
 <script>
 import { getAsistenciasPorClub } from '../servicios/api';
+import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
+import { fechaCortaConMes as fechaCortaConMesTexto } from '../servicios/calendario-listas';
 export default {
   name: 'ClubsR',
   // Ahora recibimos alumnos también
@@ -167,6 +391,11 @@ export default {
         cupo: 0
       },
       deleteSeconds:5,deleteTimer:null,deleteReadyAt:0,intentado:false,formError:'',confirmarEdicion:false,
+      currentStep: 1,
+      tiposClub: [
+        { valor: 'CULTURAL', nombre: 'Cultural', descripcion: 'Danza, teatro, música y más' },
+        { valor: 'DEPORTIVO', nombre: 'Deportivo', descripcion: 'Fútbol, voleibol, basquetbol y más' }
+      ],
       editingIndex: null,
       pendingDeleteIndex: null,
       clubSeleccionado: null,
@@ -253,7 +482,11 @@ export default {
       }
     },
     nombreAlumno(alumno) {
-      return `${alumno.nombre || ''} ${alumno.apellidoP || ''} ${alumno.apellidoM || ''}`.replace(/\s+/g, ' ').trim();
+      return nombreCompletoTexto(alumno);
+    },
+    monitorClub(club) {
+      const monitores = Array.isArray(club?.monitores) ? club.monitores : [];
+      return monitores.length ? nombreCompletoTexto(monitores[0]) : 'No asignado';
     },
     asistio(id, fecha) {
       return Boolean(this.detalleClub.asistencias?.[id]?.[fecha]);
@@ -262,8 +495,7 @@ export default {
       return this.detalleClub.fechas.filter(fecha => !this.asistio(id, fecha)).length;
     },
     fechaCorta(fecha) {
-      const parts = String(fecha).split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : fecha;
+      return fechaCortaConMesTexto(fecha);
     },
     emitError(msg) {
       this.$emit('show-error', msg);
@@ -287,7 +519,7 @@ export default {
       this.localClub.descripcion = this.normalizarTexto(this.localClub.descripcion);
     },
     openModal() {
-      this.intentado=false;this.formError="";this.confirmarEdicion=false;
+      this.intentado=false;this.formError="";this.confirmarEdicion=false;this.currentStep=1;
       if (!this.canManage) return;
       this.editingIndex = null;
       this.localClub = {
@@ -299,7 +531,7 @@ export default {
       new bootstrap.Modal(document.getElementById('modalClubsR')).show();
     },
     startEdit(club) {
-      this.intentado=false;this.formError="";this.confirmarEdicion=false;
+      this.intentado=false;this.formError="";this.confirmarEdicion=false;this.currentStep=1;
       if (!this.canManage) return;
       this.editingIndex = club?.id ?? null;
       const c = club || {};
@@ -310,6 +542,38 @@ export default {
         cupo: c.cupo
       };
       new bootstrap.Modal(document.getElementById('modalClubsR')).show();
+    },
+    validarPaso(paso) {
+      if (paso === 1) {
+        return ['CULTURAL','DEPORTIVO'].includes(this.localClub.tipo) ? '' : 'Selecciona el tipo de club.';
+      }
+      if (paso === 2) {
+        const error = this.validarClub();
+        if (error) return error;
+        return this.erroresCampo.tipo ? 'Selecciona el tipo de club.' : '';
+      }
+      return '';
+    },
+    nextStep() {
+      const error = this.validarPaso(this.currentStep);
+      if (error) {
+        this.intentado = true;
+        this.formError = error;
+        if (this.currentStep === 1 && this.$el.querySelector('.asistente-type-card')) {
+          this.$el.querySelector('.asistente-type-card').focus();
+        } else {
+          this.$nextTick(() => this.$el.querySelector('.asistente-field-invalid')?.focus());
+        }
+        return;
+      }
+      this.formError = '';
+      if (this.currentStep < 3) this.currentStep += 1;
+    },
+    prevStep() {
+      if (this.currentStep > 1) {
+        this.formError = '';
+        this.currentStep -= 1;
+      }
     },
     validarClub() {
       const nombre = (this.localClub.nombre || '').trim();
@@ -345,7 +609,8 @@ export default {
           descripcion: 'Campos obligatorios'
         });
         this.formError=error;
-        this.$nextTick(()=>document.querySelector("#modalClubsR .is-invalid")?.focus());
+        this.currentStep = 2;
+        this.$nextTick(()=>document.querySelector("#modalClubsR .asistente-field-invalid")?.focus());
         return;
       }
       if(this.editingIndex!==null && confirmado!==true){this.confirmarEdicion=true;return;}
@@ -400,7 +665,5 @@ export default {
 };
 </script>
 
-<style scoped>
-.club-editor{border:1px solid #fff;border-radius:26px;background:linear-gradient(145deg,#fff,#edf4ff);box-shadow:0 24px 70px #18315930;overflow:hidden}.club-editor .modal-header{padding:24px;border-bottom:1px solid #dce7fa;background:linear-gradient(120deg,#e8f2ff,#f8fbff)}.club-editor .modal-title{font-family:'Manrope',sans-serif;font-weight:800;color:#204b91}.club-editor .modal-body{padding:24px}.editor-intro{color:#637b9c;font-size:.85rem;margin-bottom:22px}.club-editor .mb-2{margin-bottom:20px!important}.club-editor .form-label{font-size:.85rem;color:#2b466e}.club-editor .form-control,.club-editor .form-select{border:1px solid #ccdff8;border-radius:13px;background:#ffffffb0;padding:12px 14px;transition:border-color .2s,box-shadow .2s}.club-editor .form-control:focus,.club-editor .form-select:focus{box-shadow:0 0 0 4px #3985e51b;border-color:#478ee8}.club-editor .is-invalid{border:2px solid #d64d67!important;background:#fff5f6;box-shadow:0 0 0 3px #d64d6716}.club-editor .form-text{font-size:.74rem;color:#6b819f;margin-top:7px}.club-editor .modal-footer{padding:18px 24px;border-top:1px solid #dce7fa}.club-editor .btn{border-radius:12px;padding:10px 16px;font-weight:600;transition:transform .2s,box-shadow .2s}.club-editor .btn:hover{transform:translateY(-2px);box-shadow:0 5px 14px #285ca624}.club-editor .btn-primary{background:linear-gradient(120deg,#168df0,#314bea);border:0}.edit-confirmation{border:1px solid #afc8ef;background:#e7f0ff;border-radius:16px;padding:18px;color:#234d8a}.edit-confirmation p{font-size:.85rem;margin:8px 0 14px}#confirmDeleteClub .modal-header{background:#fff0f3!important}.modal.fade .modal-dialog{transition:transform .28s ease-out}.modal.fade:not(.show) .modal-dialog{transform:translateY(20px) scale(.97)}@media(prefers-reduced-motion:reduce){.modal.fade .modal-dialog,.club-editor .btn{transition:none;transform:none}}
-</style>
-<style scoped>.edit-confirmation{margin:0!important;padding:36px 28px;text-align:center;background:linear-gradient(135deg,#fff9dd,#ffedaf);border:2px solid #efc654;border-radius:24px;color:#795711}.edit-confirmation strong{display:block;font-size:1.25rem}.confirmation-symbol{display:block;font-size:2.6rem;margin-bottom:16px}.edit-confirmation .btn-warning{background:#f2c441;color:#513c0b;border-color:#dfb334}#confirmDeleteClub .club-editor{border:2px solid #e05a6a;background:#fff5f6}#confirmDeleteClub .modal-header{background:#ffe0e5!important}#confirmDeleteClub .modal-title{color:#ac203c}#confirmDeleteClub .modal-body{text-align:center;color:#8c2840}#confirmDeleteClub .btn-danger{background:#d52949;border-color:#c0213e;font-weight:700}#confirmDeleteClub .btn-danger:disabled{background:#f5b0bd;color:#702136;border-color:#eda0b0;opacity:1}</style>
+<style scoped src="./AsistenteRegistro.css"></style>
+<style scoped>.edit-confirmation{margin:0!important;padding:36px 28px;text-align:center;background:linear-gradient(135deg,#fff9dd,#ffedaf);border:2px solid #efc654;border-radius:24px;color:#795711}.edit-confirmation strong{display:block;font-size:1.25rem}.confirmation-symbol{display:block;font-size:2.6rem;margin-bottom:16px}.edit-confirmation .btn-warning{background:#f2c441;color:#513c0b;border-color:#dfb334}#confirmDeleteClub .asistente-editor{border:2px solid #e05a6a;background:#fff5f6}#confirmDeleteClub .modal-header{background:#ffe0e5!important}#confirmDeleteClub .modal-title{color:#ac203c}#confirmDeleteClub .modal-body{text-align:center;color:#8c2840}#confirmDeleteClub .btn-danger{background:#d52949;border-color:#c0213e;font-weight:700}#confirmDeleteClub .btn-danger:disabled{background:#f5b0bd;color:#702136;border-color:#eda0b0;opacity:1}</style>

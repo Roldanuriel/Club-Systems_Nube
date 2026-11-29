@@ -24,7 +24,7 @@
       </thead>
       <tbody>
         <tr v-for="(alumno, index) in alumnosFiltrados" :key="alumno.id || alumno.control || index">
-          <td>{{ alumno.nombre }} {{ alumno.apellidoP }} {{ alumno.apellidoM }}</td>
+          <td>{{ nombreCompleto(alumno) }}</td>
           <td class="col-carrera" :title="alumno.carrera">{{ displayCarrera(alumno.carrera) }}</td>
           <td class="col-sem">{{ alumno.semestre }}</td>
           <td class="col-control">{{ alumno.control }}</td>
@@ -53,6 +53,7 @@
           <button class="btn-close" @click="showEditModal = false">×</button>
         </div>
         <div class="modal-body">
+          <div v-if="errorEdit" class="edit-error" role="alert">{{ errorEdit }}</div>
           <div class="grid">
             <input v-model="editForm.nombre" class="input" placeholder="Nombre(s)" @input="soloTextoEdit('nombre')" />
             <input v-model="editForm.apellidoP" class="input" placeholder="Apellido paterno" @input="soloTextoEdit('apellidoP')" />
@@ -68,13 +69,13 @@
               <option v-for="n in 7" :key="n">{{ n }}</option>
             </select>
 
-            <input v-model="editForm.control" maxlength="8" class="input" placeholder="Número de control (8 dígitos)" @input="soloNumerosEdit('control')" />
-            <input v-model="editForm.telefono" class="input" placeholder="Teléfono" @input="soloNumerosEdit('telefono')" />
+            <input v-model="editForm.control" maxlength="8" class="input" inputmode="numeric" placeholder="Número de control (8 dígitos)" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" @input="alertaNumericaEdit('control')" @blur="limpiarNumericoEdit('control')" />
+            <input v-model="editForm.telefono" class="input" inputmode="numeric" placeholder="Teléfono" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" @input="alertaNumericaEdit('telefono')" @blur="limpiarNumericoEdit('telefono')" />
 
-            <select v-model="editForm.clubId" class="input">
-              <option disabled value="">Selecciona club</option>
-              <option v-for="c in clubs" :key="c.id || c.nombre" :value="c.id">{{ c.nombre }}</option>
-            </select>
+            <div class="club-selector-wrapper">
+              <label class="asistente-field-label">Selecciona club</label>
+              <SelectorClub :clubs="clubs" v-model="editForm.clubId" />
+            </div>
           </div>
         </div>
         <div class="modal-footer modal-actions">
@@ -109,8 +110,11 @@
 
 <script>
 import { updateAlumno, deleteAlumno } from '../servicios/api';
+import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
+import SelectorClub from './SelectorClub.vue';
 export default {
   name: 'AlumnosR',
+  components: { SelectorClub },
   props: {
     alumnos: {
       type: Array,
@@ -150,6 +154,7 @@ export default {
       loading: false,
       toastMsg: '',
       errorMsg: '',
+      errorEdit: '',
       textoBusqueda: '',
       busquedaAplicada: '',
       carreraAlias: {
@@ -171,6 +176,9 @@ export default {
     }
   },
   methods: {
+    nombreCompleto(persona) {
+      return nombreCompletoTexto(persona);
+    },
     normalizarBusqueda(valor) {
       return String(valor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
     },
@@ -191,8 +199,16 @@ export default {
     soloTextoEdit(campo) {
       this.editForm[campo] = this.normalizarTexto(this.editForm[campo]);
     },
-    soloNumerosEdit(campo) {
-      this.editForm[campo] = (this.editForm[campo] || '').replace(/\D/g, '');
+    alertaNumericaEdit(campo) {
+      if (/[^\d]/.test(String(this.editForm[campo] ?? ''))) {
+        this.errorEdit = 'Este campo es solo numérico';
+      } else if (this.errorEdit === 'Este campo es solo numérico') {
+        this.errorEdit = '';
+      }
+    },
+    limpiarNumericoEdit(campo) {
+      this.editForm[campo] = String(this.editForm[campo] ?? '').replace(/\D/g, '');
+      if (this.errorEdit === 'Este campo es solo numérico') this.errorEdit = '';
     },
     showToast(msg) {
       this.toastMsg = msg;
@@ -207,26 +223,42 @@ export default {
     },
     startEdit(index) {
       this.editingIndex = index;
+      this.errorEdit = '';
       const a = this.alumnos[index];
+      const idClub = a?.clubId ?? a?.club_id ?? null;
+      const norm = s => String(s ?? '').trim().toLowerCase();
+      const found = idClub != null
+        ? this.clubs.find(c => Number(c.id) === Number(idClub))
+        : this.clubs.find(c => norm(c.nombre) === norm(a?.club));
       this.editForm = {
-        ...a
+        ...a,
+        apellidoP: a?.apellidoP || '',
+        apellidoM: a?.apellidoM || '',
+        telefono: a?.telefono || '',
+        clubId: found ? found.id : (idClub ?? ''),
+        club: found ? found.nombre : (a?.club || '')
       };
-      // inicializar clubId a partir del nombre actual
-      if (a && a.club && Array.isArray(this.clubs)) {
-        const found = this.clubs.find(c => c.nombre === a.club);
-        this.editForm.clubId = found ? found.id : '';
-      } else {
-        this.editForm.clubId = '';
-      }
       this.showEditModal = true;
     },
     async updateRegistered() {
       if (!this.editForm || !this.editForm.id) {
         return this.showError('Alumno sin id para actualizar');
       }
-      if (this.editForm.control && !/^\d{8}$/.test(this.editForm.control)) {
-        return this.showError('El número de control debe tener 8 dígitos');
+      for (const campo of ['control', 'telefono']) {
+        if (/[^\d]/.test(String(this.editForm[campo] ?? ''))) {
+          this.errorEdit = 'Este campo es solo numérico';
+          return;
+        }
       }
+      if (this.editForm.control && !/^\d{8}$/.test(this.editForm.control)) {
+        this.errorEdit = 'El número de control debe tener 8 dígitos';
+        return;
+      }
+      if (this.editForm.telefono && !/^\d{7,15}$/.test(this.editForm.telefono)) {
+        this.errorEdit = 'Escribe un teléfono de 7 a 15 dígitos';
+        return;
+      }
+      this.errorEdit = '';
       try {
         this.loading = true;
         const id_club = this.editForm.clubId ? Number(this.editForm.clubId) : null;
@@ -310,8 +342,11 @@ export default {
 .btn:hover { filter: brightness(0.95); }
 .btn-close { border: none; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; }
 
+.edit-error { margin-bottom: 10px; padding: 8px 10px; border: 1px solid #f3c2c2; border-radius: 6px; background: #fff5f5; color: #b42318; font-size: .85rem; }
 .input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; min-width: 0; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.club-selector-wrapper { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.club-selector-wrapper > label { font-size: 0.8rem; font-weight: 600; color: #2b466e; }
 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 2000; }
 .modal-card { width: min(800px, 95%); background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: flex; flex-direction: column; }

@@ -18,7 +18,7 @@
           class="list-group-item list-group-item-action"
           @click="selectSuggestion(suggestion)"
         >
-          {{ suggestion.nombre }} {{ suggestion.apellidoP }} {{ suggestion.apellidoM || '' }} - {{ suggestion.club }}
+          {{ nombreCompleto(suggestion) }} - {{ suggestion.club }}
         </li>
       </ul>
     </div>
@@ -26,7 +26,7 @@
     <!-- Detalle de alumno seleccionado via búsqueda -->
     <div v-if="vista === 'evaluaciones' && selectedStudent" class="card mb-4 border-primary shadow-sm">
       <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-        <h6 class="mb-0">Evaluación de: {{ selectedStudent.nombre }} {{ selectedStudent.apellidoP }} {{ selectedStudent.apellidoM }}</h6>
+        <h6 class="mb-0">Evaluación de: {{ nombreCompleto(selectedStudent) }}</h6>
         <button class="btn btn-sm btn-light" @click="selectedStudent = null">Cerrar</button>
       </div>
       <div class="card-body">
@@ -93,7 +93,7 @@
             </thead>
             <tbody>
               <tr v-for="alumno in filteredAlumnos(club.nombre)" :key="alumno.id">
-                <td>{{ alumno.nombre }} {{ alumno.apellidoP }} {{ alumno.apellidoM }}</td>
+                <td>{{ nombreCompleto(alumno) }}</td>
                 <td>{{ alumno.control || alumno.numeroControl }}</td>
                 <td>{{ alumno.semestre || alumno.semestre_id }}</td>
                 <td>{{ getCarreraAbreviada(alumno.carrera) }}</td>
@@ -247,6 +247,7 @@
 
 <script>
 import { revisarAsistencia } from '../servicios/acreditacion.js';
+import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 import { getAsistenciasPorClub, getFirmas, saveConfig, getConfig, getEvaluatedStudents } from "../servicios/api";
 
 export default {
@@ -363,6 +364,9 @@ export default {
     toggleClubCollapse(id) {
       this.collapsedClubs[id] = !this.collapsedClubs[id];
     },
+    nombreCompleto(alumno) {
+      return nombreCompletoTexto(alumno);
+    },
     isAcreditado(alumno) {
       return Number(alumno.consecutivas || 0) < 3;
     },
@@ -371,8 +375,9 @@ export default {
     },
     findEvaluation(alumno) {
       const list = this.evaluadosPorClub[alumno.club] || [];
-      const nombreFull = `${alumno.nombre} ${alumno.apellidoP} ${alumno.apellidoM || ''}`.trim().toUpperCase();
-      return list.find(e => e.alumno_id ? Number(e.alumno_id) === Number(alumno.id) : (e.nombre_estudiante || "").trim().toUpperCase() === nombreFull);
+      const nombreFull = nombreCompletoTexto(alumno).toUpperCase();
+      const nombreAlterno = `${alumno.nombre || ''} ${alumno.apellidoP || ''} ${alumno.apellidoM || ''}`.replace(/\s+/g, ' ').trim().toUpperCase();
+      return list.find(e => e.alumno_id ? Number(e.alumno_id) === Number(alumno.id) : [nombreFull, nombreAlterno].includes((e.nombre_estudiante || "").trim().toUpperCase()));
     },
     getDesempenoText(nivel) {
       const mapa = ["INSUFICIENTE", "SUFICIENTE", "BUENO", "NOTABLE", "EXCELENTE"];
@@ -416,7 +421,7 @@ export default {
             obs = evalData?.observaciones || (evalData ? this.getDesempenoText(evalData.nivel_desempeno) : "ACREDITADO");
           }
           return {
-            nombreFull: `${a.nombre} ${a.apellidoP} ${a.apellidoM || ''}`.trim(),
+            nombreFull: nombreCompletoTexto(a),
             control: a.control || a.numeroControl || '',
             carrera: a.carrera,
             semestre: a.semestre || a.semestre_id || '',
