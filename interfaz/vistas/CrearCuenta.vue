@@ -642,7 +642,6 @@ onMounted(async () => {
                           <label class="field-label">Número de Control</label>
                           <input
                             v-model="form.numeroControl"
-                            @input="form.numeroControl = soloNumeros(form.numeroControl)"
                             class="field-input"
                             type="text"
                             placeholder="8 dígitos"
@@ -653,7 +652,6 @@ onMounted(async () => {
                           <label class="field-label">Teléfono</label>
                           <input
                             v-model="form.telefono"
-                            @input="form.telefono = soloNumeros(form.telefono)"
                             class="field-input"
                             type="tel"
                             placeholder="10 dígitos"

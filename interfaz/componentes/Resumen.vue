@@ -159,7 +159,7 @@
         <Transition name="club-expand">
           <div v-if="clubSeleccionado?.id === club.id" class="card border-0 shadow-sm club-detail mt-3" @click.stop>
             <div class="card-header text-white d-flex justify-content-between align-items-center" :style="{ backgroundColor: themeColor }">
-              <div><strong>{{ club.nombre }}</strong><span class="ms-2 opacity-75">Lista y asistencias</span></div>
+              <div><strong>{{ club.nombre }}</strong><span class="ms-2 opacity-75">Lista y asistencias · Monitor(a): {{ monitorClub(club) }}</span></div>
               <button class="btn btn-sm btn-light" @click.stop="cerrarClub">Cerrar</button>
             </div>
             <div class="card-body">
@@ -176,16 +176,7 @@
                     {{ ordenAlfabetico ? 'Ver orden de registro' : 'Ordenar nombres A-Z' }}
                   </button>
                 </div>
-                <div class="mb-3">
-                  <label class="form-label fw-semibold mb-1">Asignar fecha de asistencia a {{ clubSeleccionado.nombre }}</label>
-                  <div class="input-group">
-                    <input v-model="nuevaFechaClub" type="date" class="form-control" :min="fechaPeriodoInicio" :max="fechaPeriodoFin" />
-                    <button class="btn btn-success" :disabled="creandoFecha || !nuevaFechaClub" @click="asignarFechaClub">
-                      {{ creandoFecha ? 'Asignando…' : 'Asignar fecha' }}
-                    </button>
-                  </div>
-                  <small class="text-muted">El monitor verá únicamente las fechas asignadas aquí.</small>
-                </div>
+                <p class="small text-muted mb-3">Las fechas se generan en <strong>Configuración → Días y horarios</strong> y se comparten con el monitor y las listas imprimibles.</p>
                 <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                   <thead><tr><th>Alumno</th><th>Número de control</th><th v-for="fecha in detalleClub.fechas" :key="fecha" class="text-center">{{ fechaCorta(fecha) }}</th><th class="text-center">Faltas</th><th>Estado</th></tr></thead>
@@ -210,7 +201,9 @@
 
 <script>
 import ClubsR from './ClubsR.vue';
-import { getAsistenciasPorClub, crearFechaAsistencias } from '../servicios/api';
+import { getAsistenciasPorClub } from '../servicios/api';
+import { nombreCompleto as nombreCompletoTexto, claveOrdenNombre } from '../servicios/nombres';
+import { fechaCortaConMes as fechaCortaConMesTexto } from '../servicios/calendario-listas';
 export default {
   name: "Dashboard",
   components: {
@@ -228,9 +221,7 @@ export default {
       },
       cargandoDetalle: false,
       errorDetalle: '',
-      ordenAlfabetico: false,
-      nuevaFechaClub: '',
-      creandoFecha: false
+      ordenAlfabetico: false
     };
   },
   computed: {
@@ -247,9 +238,7 @@ export default {
       return 'var(--brand-dark)';
     },
     usuarioNombre() {
-      const nombre = this.usuarioActual?.nombre || "Usuario";
-      const apellidoP = this.usuarioActual?.apellidoP || "";
-      return `${nombre} ${apellidoP}`.trim() || "Usuario";
+      return nombreCompletoTexto(this.usuarioActual) || "Usuario";
     },
     fechaActual() {
       const now = new Date();
@@ -286,12 +275,6 @@ export default {
       const fin = this.formatearFecha(this.periodoData.fecha_fin);
       return `${inicio} — ${fin}`;
     },
-    fechaPeriodoInicio() {
-      return String(this.periodoData?.fecha_inicio || '').slice(0, 10);
-    },
-    fechaPeriodoFin() {
-      return String(this.periodoData?.fecha_fin || '').slice(0, 10);
-    },
     clubsOrdenados() {
       if (!this.clubs) return [];
       const tipoOrden = {
@@ -317,34 +300,10 @@ export default {
     alumnosDetalleOrdenados() {
       const lista = [...(this.detalleClub.alumnos || [])];
       if (!this.ordenAlfabetico) return lista;
-      return lista.sort((a, b) => `${a.apellidoP || ''} ${a.apellidoM || ''} ${a.nombre || ''}`.localeCompare(`${b.apellidoP || ''} ${b.apellidoM || ''} ${b.nombre || ''}`, 'es', {
-        sensitivity: 'base'
-      }));
+      return lista.sort((a, b) => claveOrdenNombre(a).localeCompare(claveOrdenNombre(b), 'es'));
     }
   },
   methods: {
-    async asignarFechaClub() {
-      if (!this.clubSeleccionado || !this.nuevaFechaClub) return;
-      this.creandoFecha = true;
-      this.errorDetalle = '';
-      try {
-        const registros = (this.detalleClub.alumnos || []).map(alumno => ({
-          alumno_id: alumno.id,
-          presente: false
-        }));
-        await crearFechaAsistencias({
-          club_id: this.clubSeleccionado.id,
-          fecha: this.nuevaFechaClub,
-          registros
-        });
-        this.detalleClub = await getAsistenciasPorClub(this.clubSeleccionado.id);
-        this.nuevaFechaClub = '';
-      } catch (error) {
-        this.errorDetalle = error.message || 'No se pudo asignar la fecha al club';
-      } finally {
-        this.creandoFecha = false;
-      }
-    },
     abrirNuevoClub() {
       if (!this.isSuperAdmin) return;
       this.$nextTick(() => this.$refs.gestorClubs?.openModal());
@@ -397,7 +356,11 @@ export default {
       this.errorDetalle = '';
     },
     nombreAlumno(alumno) {
-      return `${alumno.nombre || ''} ${alumno.apellidoP || ''} ${alumno.apellidoM || ''}`.replace(/\s+/g, ' ').trim();
+      return nombreCompletoTexto(alumno);
+    },
+    monitorClub(club) {
+      const monitores = Array.isArray(club?.monitores) ? club.monitores : [];
+      return monitores.length ? nombreCompletoTexto(monitores[0]) : 'No asignado';
     },
     asistio(id, fecha) {
       return Boolean(this.detalleClub.asistencias?.[id]?.[fecha]);
@@ -406,8 +369,7 @@ export default {
       return this.detalleClub.fechas.filter(fecha => !this.asistio(id, fecha)).length;
     },
     fechaCorta(fecha) {
-      const parts = String(fecha).split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : fecha;
+      return fechaCortaConMesTexto(fecha);
     },
     formatearFecha(fecha) {
       if (!fecha) return '-';

@@ -1,8 +1,9 @@
 import { evaluationCriteria, performanceNames } from './reglas-evaluacion.js';
+import { nombreCompleto } from './nombres.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const date = value => String(value || '').slice(0, 10).split('-').reverse().join('/');
-const fullName = student => [student.apellidoP, student.apellidoM, student.nombre].filter(Boolean).join(' ');
+const fullName = student => nombreCompleto(student);
 
 export function resultForStudent(student) {
   if (!student.evaluacion_id) return 'PENDIENTE DE EVALUACIÓN';

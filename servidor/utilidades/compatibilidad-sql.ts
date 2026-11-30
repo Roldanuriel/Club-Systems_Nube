@@ -13,7 +13,7 @@ const conflictColumns: Record<string, string[]> = {
   rol_permiso: ['rol_id', 'permiso_id'],
   usuario_club: ['usuario_id', 'club_id']
 };
-const tablesWithoutId = new Set(['app_config', 'datos_medicos_basicos', 'rol_permiso', 'historial_configuracion']);
+const tablesWithoutId = new Set(['app_config', 'datos_medicos_basicos', 'rol_permiso', 'historial_configuracion', 'usuario_club']);
 export function normalizeRows(rows: Record<string, unknown>[]) {
   return rows.map(row => {
     const normalized: Record<string, unknown> = {

@@ -54,7 +54,7 @@
               {{ getInitialsFromUser(u) }}
             </div>
           </td>
-          <td>{{ u.nombre }} {{ u.apellidoP }} {{ u.apellidoM }}</td>
+          <td>{{ nombreCompleto(u) }}</td>
           <td>{{ u.usuario }}</td>
           <td><span class="badge" :class="u.tipo==='OFICINA'?'bg-primary':'bg-info'">{{ u.tipo }}</span></td>
           <td>{{ getClubName(u.club_asignado) }}</td>
@@ -136,7 +136,6 @@
                   maxlength="8"
                   inputmode="numeric"
                   placeholder="8 dígitos"
-                  @input="soloNumeros('numeroControl')"
                 />
                 <small class="text-muted">Obligatorio para MONITOR: exactamente 8 dígitos numéricos.</small>
               </div>
@@ -223,7 +222,7 @@
               </div>
               <div class="col-md-6" v-if="form.tipo === 'MONITOR'">
                 <label class="form-label">Teléfono</label>
-                <input v-model="form.telefono" class="form-control" @input="soloNumeros('telefono')"/>
+                <input v-model="form.telefono" class="form-control"/>
                 <small class="text-muted">Obligatorio para MONITOR: solo números (7 a 15 dígitos).</small>
               </div>
               <div class="col-md-6">
@@ -261,6 +260,7 @@
 import { resolveFotoUrl } from "../servicios/imagenes";
 import { getUsuarios, getClubs, updateUsuario, deleteUsuario, uploadFoto } from '../servicios/api';
 import { BACKEND } from '../servicios/direccion-servidor';
+import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 export default {
   name: 'Gestion',
   props: ['usuarios'],
@@ -305,6 +305,9 @@ export default {
     }
   },
   methods: {
+    nombreCompleto(persona) {
+      return nombreCompletoTexto(persona);
+    },
     getClubName(clubId) {
       const id = Number(clubId);
       if (!id) return '-';

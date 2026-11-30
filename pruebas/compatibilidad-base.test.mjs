@@ -20,6 +20,8 @@ test('convierte parámetros sin cambiar su orden', () => {
 test('las inserciones devuelven el identificador esperado por la API', () => {
   assert.equal(normalizeSql('INSERT INTO usuarios (nombre) VALUES (?);'),
     'INSERT INTO usuarios (nombre) VALUES ($1) RETURNING id');
+  assert.equal(normalizeSql('INSERT INTO usuario_club (usuario_id, club_id) VALUES (?, ?)'),
+    'INSERT INTO usuario_club (usuario_id, club_id) VALUES ($1, $2)');
   assert.equal(normalizeSql('INSERT INTO app_config (clave, valor) VALUES (?, ?)'),
     'INSERT INTO app_config (clave, valor) VALUES ($1, $2)');
 });
