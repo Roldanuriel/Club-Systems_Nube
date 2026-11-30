@@ -92,3 +92,8 @@ h1 {font-size:2rem;margin-bottom:3px;}
  .formulario-acceso {gap:8px;}
  .pie-acceso {margin-top:8px;}
 }
+
+.emblema {border:1px solid #fff;cursor:pointer;display:grid;place-items:center;}
+.emblema:focus-visible,.volver-acceso:focus-visible {outline:3px solid #245bea;outline-offset:5px;}
+.volver-acceso {border:1px solid #c5d6f5;border-radius:16px;padding:12px;background:#edf4ff;color:#234c93;font:inherit;cursor:pointer;}
+#titulo-acceso {font-size:clamp(1.25rem,5vw,2rem);overflow-wrap:anywhere;}

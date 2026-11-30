@@ -3,17 +3,18 @@
     <span class="orbita orbita-superior" aria-hidden="true"></span>
     <span class="orbita orbita-inferior" aria-hidden="true"></span>
     <section class="acceso-tarjeta" aria-labelledby="titulo-acceso">
-      <div class="emblema"><img :src="logoTecnologico" alt="Instituto Tecnológico de Tlaxiaco" width="150" height="168" /></div>
+      <button type="button" class="emblema" aria-label="Acceso de superadministrador" :disabled="isLoading" @click="selectUserType('superadmin')"><img :src="logoTecnologico" alt="Instituto Tecnológico de Tlaxiaco" width="150" height="168" /></button>
       <p class="institucion">INSTITUTO TECNOLÓGICO DE TLAXIACO</p>
-      <h1 id="titulo-acceso">BIENVENIDO</h1>
+      <h1 id="titulo-acceso">{{ selectedUserType === 'superadmin' ? 'SUPERADMINISTRADOR' : 'BIENVENIDO' }}</h1>
       <p class="subtitulo">Actividades extraescolares</p>
       <form @submit.prevent="handleLogin" class="formulario-acceso">
-        <fieldset class="perfiles" :class="{ 'perfil-monitor': selectedUserType === 'monitor' }">
+        <fieldset v-if="selectedUserType !== 'superadmin'" :disabled="isLoading" class="perfiles" :class="{ 'perfil-monitor': selectedUserType === 'monitor' }">
           <legend class="visually-hidden">Tipo de acceso</legend>
           <button v-for="perfil in [{id:'oficina',nombre:'Oficina',icono:'bi-building'}, {id:'monitor',nombre:'Monitor',icono:'bi-person-badge'}]" :key="perfil.id" type="button" :aria-pressed="selectedUserType === perfil.id" :class="{seleccionado: selectedUserType === perfil.id}" @click="selectUserType(perfil.id)">
             <i class="bi" :class="perfil.icono" aria-hidden="true"></i>{{ perfil.nombre }}
           </button>
         </fieldset>
+        <button v-if="selectedUserType === 'superadmin'" type="button" class="volver-acceso" :disabled="isLoading" @click="selectUserType('oficina')"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Oficina y Monitor</button>
         <Transition name="aviso"><p v-if="errorMessage" class="error-acceso" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ errorMessage }}</span></p></Transition>
         <div class="campo">
           <label for="usuario-acceso">Usuario</label>
@@ -55,8 +56,13 @@ export default {
   },
   methods: {
     selectUserType(type) {
+      if (this.isLoading) return;
+      this.usuario = "";
+      this.password = "";
+      this.showPassword = false;
       this.selectedUserType = type;
       this.errorMessage = "";
+      this.$nextTick(() => this.$el.querySelector('#usuario-acceso')?.focus());
     },
     showForgotPassword() {
       this.$refs.recuperacion.showModal();
@@ -68,6 +74,7 @@ export default {
       this.usuario = String(this.usuario || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8);
     },
     async handleLogin() {
+      if (this.isLoading) return;
       this.errorMessage = "";
       this.sanitizeUsuario();
       if (!this.usuario || !this.password) {
