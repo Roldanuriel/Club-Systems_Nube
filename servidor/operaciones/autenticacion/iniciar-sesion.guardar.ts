@@ -16,7 +16,8 @@ interface LoginUser extends DatabaseRow {
 }
 const requestSchema = z.object({
   usuario: z.string().trim().min(1).max(80),
-  password: z.string().min(1).max(200)
+  password: z.string().min(1).max(200),
+  userType: z.enum(['oficina', 'monitor', 'superadmin'])
 });
 export default defineEventHandler(async event => {
   const validatedBody = requestSchema.safeParse(await readBody(event));
@@ -40,9 +41,13 @@ export default defineEventHandler(async event => {
       message: 'Usuario o contraseña incorrectos'
     });
   }
+  const role = currentUser.rol || (currentUser.tipo === 'OFICINA' ? 'ADMIN' : currentUser.tipo);
+  const allowedRoles = { oficina: ['ADMIN', 'OFICINA'], monitor: ['MONITOR'], superadmin: ['SUPERADMIN'] };
+  if (!allowedRoles[validatedBody.data.userType].includes(role)) {
+    throw createError({ statusCode: 403, message: 'Esta cuenta no corresponde al acceso seleccionado' });
+  }
   const access = await issueToken(currentUser.id, 'SESSION', 2 * 60 * 60, event);
   const refresh = await issueToken(currentUser.id, 'REFRESH', 7 * 24 * 60 * 60, event);
-  const role = currentUser.rol || (currentUser.tipo === 'OFICINA' ? 'ADMIN' : currentUser.tipo);
   return {
     status: 'success',
     token: access.value,

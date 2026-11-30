@@ -12,7 +12,7 @@
     <table class="table registered-table">
       <thead>
         <tr>
-          <th>Nombre completo</th>
+          <th class="col-nombre">Nombre completo</th>
           <th class="col-carrera">Carrera</th>
           <th class="col-sem">Semestre</th>
           <th class="col-control">Número de control</th>
@@ -24,7 +24,7 @@
       </thead>
       <tbody>
         <tr v-for="(alumno, index) in alumnosFiltrados" :key="alumno.id || alumno.control || index">
-          <td>{{ nombreCompleto(alumno) }}</td>
+          <td class="col-nombre">{{ nombreCompleto(alumno) }}</td>
           <td class="col-carrera" :title="alumno.carrera">{{ displayCarrera(alumno.carrera) }}</td>
           <td class="col-sem">{{ alumno.semestre }}</td>
           <td class="col-control">{{ alumno.control }}</td>
@@ -326,7 +326,9 @@ export default {
 }
 .table th, .table td { border: 1px solid #ddd; padding: 8px; }
 .table thead th { background: #e3f2fd; text-align: left; }
-.registered-table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.registered-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.registered-table { min-width: 1310px; }
+.students-page .registered-table th { white-space: normal; line-height: 1.4; }
 .registered-table th { vertical-align: bottom; overflow-wrap: normal; word-break: normal; }
 .student-search { display: flex; gap: 8px; margin: 0 0 16px; }
 .student-search input { flex: 1; min-width: 180px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; outline: none; }
@@ -369,14 +371,18 @@ export default {
   white-space: nowrap;
   text-align: center;
 }
-.col-carrera { max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.col-sem { width: 105px; text-align: center; }
-.col-control { width: 130px; }
-.col-tel { width: 140px; }
-.col-club { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.col-opciones { min-width: 220px; }
-.chosen-options { margin: 0; padding-left: 20px; font-size: .82rem; }
-.col-acciones { width: 210px; }
+.col-nombre { width: 230px; }
+.col-carrera { width: 100px; }
+.col-sem { width: 110px; text-align: center; }
+.col-control { width: 155px; }
+.col-tel { width: 145px; }
+.col-club { width: 180px; }
+.col-opciones { width: 250px; }
+.col-acciones { width: 140px; }
+.registered-table td { white-space: normal; overflow-wrap: anywhere; }
+.registered-table .col-control, .registered-table .col-tel { white-space: nowrap; }
+.chosen-options { margin: 0; padding-left: 22px; font-size: .88rem; line-height: 1.5; }
+.chosen-options li + li { margin-top: 6px; }
 
 @media (max-width: 1200px) {
   .actions {
@@ -389,13 +395,13 @@ export default {
 }
 @media (max-width: 900px) {
   .toolbar { flex-wrap: wrap; gap: 10px; }
-  .table { table-layout: auto; min-width: 980px; }
+
   .modal-card { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); overflow-y: auto; }
 }
 @media (max-width: 576px) {
   .student-search { flex-wrap: wrap; }
   .student-search input { flex-basis: 100%; }
-  .registered-table { min-width: 900px; }
+
   .grid { grid-template-columns: 1fr; }
   .modal-footer { flex-wrap: wrap; gap: 8px; }
   .modal-footer .btn { flex: 1 1 120px; }

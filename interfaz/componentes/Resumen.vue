@@ -238,7 +238,7 @@ export default {
       return 'var(--brand-dark)';
     },
     usuarioNombre() {
-      return nombreCompletoTexto(this.usuarioActual) || "Usuario";
+      return ({ SUPERADMIN: 'Superadministrador', ADMIN: 'Administrador', OFICINA: 'Administrador', MONITOR: 'Monitor' })[this.rolActual] || 'Usuario';
     },
     fechaActual() {
       const now = new Date();
