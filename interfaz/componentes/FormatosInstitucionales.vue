@@ -8,7 +8,7 @@
       <div class="col-md-5"><label class="form-label">Seleccionar archivo</label><input ref="fileInput" type="file" class="form-control" accept=".doc,.docx" @change="file = $event.target.files[0] || null"></div>
       <div class="col-md-3"><button class="btn btn-primary w-100" :disabled="busy || !file">{{ busy ? 'Cargando…' : 'Guardar versión' }}</button></div>
       <div v-if="!sectionCode" class="col-12"><label for="format-destination" class="form-label">¿Dónde usar este archivo?</label><select id="format-destination" v-model="destination" class="form-select"><option value="automatico">Detectar automáticamente</option><option value="registro">003-01 · Registro de participantes</option><option value="constancia">003-05 · Constancia</option><option value="resultados">Resultados del club y firmas</option><option value="evaluacion">Evaluación del monitor</option></select></div>
-      <div class="col-12"><details class="quiet-help"><summary>Acerca del archivo</summary><p>Se conserva el nombre y contenido del Word. La impresión utiliza el diseño del sistema; cargar un archivo no convierte su diseño.</p></details></div>
+      <div class="col-12"><details class="quiet-help"><summary>Acerca del archivo</summary><p>Se conserva el nombre y contenido del Word. El Word .docx de evaluación se usa como plantilla para las descargas en PDF. Los demás documentos usan el diseño del sistema.</p></details></div>
     </form>
     <div v-for="template in templates.filter(t=>!sectionCode || t.codigo===sectionCode)" :key="template.codigo" class="active-document">
       <i class="bi bi-file-earmark-word document-file-icon" aria-hidden="true"></i><div class="active-document-copy"><small>{{template.documento ? 'ARCHIVO VIGENTE' : 'SIN ARCHIVO'}} · {{template.codigo}}</small><strong>{{ template.documento?.nombre_original || 'Carga la primera versión' }}</strong></div>
@@ -22,7 +22,7 @@
       </li></ul>
     </details>
     <div v-if="!uploadOnly && (!sectionCode || ['003-03','003-04'].includes(sectionCode))" class="prepare-panel"><h6><i class="bi bi-sliders me-2"></i>Preparar {{sectionCode==='003-04' ? 'evaluaciones' : 'resultados'}}</h6>
-    <p class="prepare-hint">Elige el club y completa los datos de emisión.</p><details class="quiet-help mb-3"><summary>Detalles de impresión</summary><p>Se utiliza el modelo institucional del sistema, con un club por hoja y espacios de firma en blanco. Las evaluaciones pendientes no se imprimen.</p></details>
+    <p class="prepare-hint">Elige el club y completa los datos de emisión.</p><details class="quiet-help mb-3"><summary>Detalles de impresión</summary><p>Las evaluaciones se descargan en PDF con los datos del formato vigente y los resultados guardados. Las pendientes no se incluyen. Los resultados por club usan el modelo del sistema.</p></details>
     <div class="row g-2">
       <div class="col-md-6"><label class="form-label">Clubes</label><select v-model="selectedClub" class="form-select" @change="loadData"><option value="">Selecciona un club</option><option v-if="manage" value="all">Todos los clubs</option><option v-for="club in availableClubs" :key="club.id" :value="club.id">{{ club.nombre }}</option></select></div>
       <div class="col-md-6"><label class="form-label">Plantel</label><input v-model="details.instituto" class="form-control" placeholder="Instituto Tecnológico de Tlaxiaco"></div>
@@ -37,8 +37,8 @@
         <div class="col-md-4"><label class="form-label">Jefe de actividades extraescolares</label><input v-model="details.jefeActividades" class="form-control"></div>
       </div>
       <button v-if="!sectionCode || sectionCode==='003-03'" class="btn btn-outline-primary mb-3" :disabled="busy || !active('003-03') || !data.alumnos.length" @click="print('003-03')">Preparar resultados</button>
-      <template v-if="!sectionCode || sectionCode==='003-04'"><button v-if="selectedClub === 'all'" class="btn btn-outline-primary d-block" :disabled="busy || !active('003-04') || !data.alumnos.some(student => student.evaluacion_id)" @click="print('003-04')">Preparar evaluaciones</button><div v-else class="row g-2"><div class="col-md-8"><label class="form-label">Estudiante para evaluación individual</label><select v-model="studentId" class="form-select"><option value="">Selecciona un estudiante</option><option v-for="student in data.alumnos" :key="student.id" :value="student.id">{{ student.apellidoP }} {{ student.apellidoM }} {{ student.nombre }} {{ student.evaluacion_id ? '' : '(evaluación pendiente)' }}</option></select></div>
-      <div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-primary" :disabled="busy || !active('003-04') || !studentId" @click="print('003-04')">Preparar evaluación</button></div></div></template>
+      <template v-if="!sectionCode || sectionCode==='003-04'"><button v-if="selectedClub === 'all'" class="btn btn-outline-primary d-block" :disabled="busy || !active('003-04') || !data.alumnos.some(student => student.evaluacion_id)" @click="print('003-04')">Descargar evaluaciones PDF</button><div v-else class="row g-2"><div class="col-md-8"><label class="form-label">Estudiante para evaluación individual</label><select v-model="studentId" class="form-select"><option value="">Selecciona un estudiante</option><option v-for="student in data.alumnos" :key="student.id" :value="student.id">{{ student.apellidoP }} {{ student.apellidoM }} {{ student.nombre }} {{ student.evaluacion_id ? '' : '(evaluación pendiente)' }}</option></select></div>
+      <div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-primary" :disabled="busy || !active('003-04') || !studentId" @click="print('003-04')">Descargar evaluación PDF</button></div></div></template>
     </template>
     </div>
     <div v-if="previewHtml" class="format-preview" role="dialog" aria-modal="true" aria-label="Vista previa del documento">
@@ -51,6 +51,7 @@
 </template>
 
 <script>
+import { descargarEvaluacionesPdf } from '../servicios/descargar-evaluacion';
 import { getClubs, getDocumentos, getFirmas, saveConfig, uploadDocumento } from '../servicios/api';
 import { request } from '../servicios/peticiones';
 import { authService } from '../servicios/autenticacion';
@@ -128,8 +129,14 @@ export default {
         this.details.promotor = club === 'all' ? '' : this.data.promotor;
       } catch (error) { this.error(error); } finally { if (String(club) === String(this.selectedClub)) this.loadingData = false; }
     },
-    print(code) {
+    async print(code) {
       try {
+        if(code === '003-04') {
+          this.busy=true;
+          try { await descargarEvaluacionesPdf(this.selectedClub==='all'?this.clubData:[this.data],this.selectedClub==='all'?null:this.studentId); }
+          finally {this.busy=false;}
+          return;
+        }
         if (!this.details.instituto.trim()) throw new Error('Completa el nombre del plantel antes de imprimir.');
         if (code === '003-03' && (!this.details.lugar.trim() || !this.details.fecha)) throw new Error('Completa el lugar y la fecha de emisión.');
         if (!this.active(code)) throw new Error('Primero carga un formato vigente.');

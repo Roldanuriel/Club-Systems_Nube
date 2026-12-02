@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h4 class="text-primary mb-3">Evaluaciones</h4>
+    <h4 class="text-primary mb-3">Evaluaciones</h4><p v-if="errorWord" class="alert alert-danger" role="alert">{{ errorWord }}</p>
 
     <!-- Búsqueda de alumnos -->
     <div v-if="vista === 'evaluaciones'" class="mb-4">
@@ -48,8 +48,8 @@
                </span>
                <span v-else class="badge bg-secondary">Pendiente</span>
             </p>
-            <button class="btn btn-sm btn-outline-info" @click="descargarConstancia(selectedStudent)">
-              Ver Documento de Registro
+            <button class="btn btn-sm btn-outline-info" v-if="isEvaluated(selectedStudent)" :disabled="descargandoWord" @click="descargarWord(selectedStudent)">
+              Descargar evaluación PDF
             </button>
           </div>
         </div>
@@ -110,7 +110,7 @@
                    <span v-else class="badge bg-secondary">Pendiente</span>
                 </td>
                 <td class="text-center">
-                  <button class="btn btn-sm btn-outline-info" @click="descargarConstancia(alumno)">
+                  <button class="btn btn-sm btn-outline-info" v-if="isEvaluated(alumno)" :disabled="descargandoWord" @click="descargarWord(alumno)">
                     PDF
                   </button>
                 </td>
@@ -246,6 +246,7 @@
 </template>
 
 <script>
+import { descargarEvaluacionAlumno } from '../servicios/descargar-evaluacion';
 import { revisarAsistencia } from '../servicios/acreditacion.js';
 import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 import { getAsistenciasPorClub, getFirmas, saveConfig, getConfig, getEvaluatedStudents } from "../servicios/api";
@@ -256,6 +257,7 @@ export default {
   props: ["clubs", "alumnos", "usuarios", "carreras", "usuarioActual"],
   data() {
     return {
+      errorWord: '', descargandoWord: false,
       searchQuery: "",
       vista: "evaluaciones",
       searchSuggestions: [],
@@ -298,6 +300,13 @@ export default {
     }
   },
   methods: {
+    async descargarWord(alumno) {
+      if(this.descargandoWord)return;
+      this.descargandoWord=true;this.errorWord='';
+      try { const club=this.clubs.find(c=>Number(c.id)===Number(alumno.id_club || alumno.club_id) || c.nombre===alumno.club);if(!club)throw Error('No se encontró el club del alumno.');await descargarEvaluacionAlumno(club.id,alumno.id); }
+      catch(error){this.errorWord=error.message || 'No se pudo descargar la evaluación';}
+      finally{this.descargandoWord=false;}
+    },
     async loadAllData() {
       // Inicializar todos los clubs como colapsados primero
       for (const club of this.clubs) {

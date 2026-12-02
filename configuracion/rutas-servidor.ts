@@ -6,6 +6,7 @@ const archivo = (ruta: string) => fileURLToPath(new URL(ruta, import.meta.url)).
 // Las direcciones públicas se conservan aunque los archivos estén nombrados en español.
 // Para añadir una operación, indica su dirección, método HTTP y archivo responsable.
 export const rutasServidor = [
+ {route:'/api/formatos/convertir-pdf',method:'post' as const,handler:archivo('../servidor/operaciones/formatos/convertir-pdf.guardar.ts')},
  {route:'/api/gestion-escolar',method:'get' as const,handler:archivo('../servidor/operaciones/gestion-escolar.obtener.ts')},
  {route:'/api/gestion-escolar',method:'post' as const,handler:archivo('../servidor/operaciones/gestion-escolar.guardar.ts')},
   { route: '/api/constancias', method: 'get' as const, handler: archivo('../servidor/operaciones/constancias.obtener.ts') },

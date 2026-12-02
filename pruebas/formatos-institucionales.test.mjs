@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
 import JSZip from 'jszip';
-import { calculateEvaluation } from '../interfaz/servicios/reglas-evaluacion.js';
+import { calculateEvaluation, evaluationInteger } from '../interfaz/servicios/reglas-evaluacion.js';
 import { renderOfficialFormat, renderAllClubFormats, resultForStudent } from '../interfaz/servicios/formatos-oficiales.js';
 
 async function loadTypescript(path, replacements = {}) {
@@ -57,7 +57,7 @@ test('rechaza DOCX falso, contenido excesivo y macros; no clasifica códigos con
 });
 test('promedio oficial admite cero y decimales, sin completar criterios faltantes', () => {
   assert.deepEqual(calculateEvaluation([0,0,0,0,0,0,0]), { valor_numerico:0, nivel_desempeno:0, desempeno:'Insuficiente' });
-  assert.equal(calculateEvaluation([4,4,4,3,3,3,3]).valor_numerico, 3.43);
+  assert.equal(calculateEvaluation([4,4,4,3,3,3,3]).valor_numerico, 3);
   assert.equal(calculateEvaluation([4,4,4,4,3,3,3]).nivel_desempeno, 4);
   assert.equal(calculateEvaluation([null,1,1,1,1,1,1]), null);
   assert.equal(calculateEvaluation([5,1,1,1,1,1,1]), null);
@@ -72,4 +72,9 @@ test('003-03 deja firmas vacías y distingue evaluación pendiente de no acredit
   assert.equal(resultForStudent({...student,evaluacion_id:1,valor_numerico:0}), 'NO ACREDITADO');
   assert.equal(resultForStudent({...student,evaluacion_id:1,valor_numerico:4}), 'ACREDITADO');
   assert.throws(() => renderOfficialFormat('003-04', data, {}, 1), /guardar la evaluación/);
+});
+
+test('Resultados enteros respetan los límites institucionales', () => {
+ for(const [input,expected] of [[0,0],[0.99,0],[1,1],[1.49,1],[1.5,2],[2.49,2],[2.5,3],[2.57,3],[3.49,3],[3.5,4],[4,4],[5,4]])assert.equal(evaluationInteger(input),expected);
+ assert.equal(calculateEvaluation([3,3,3,3,2,2,2]).valor_numerico,3);
 });
