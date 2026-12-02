@@ -38,7 +38,7 @@
     <!-- CONTENEDOR DE ASISTENCIAS -->
     <div class="card attendance-card shadow-sm p-3 flex-grow-1">
       <h5 class="text-secondary mb-3">Asistencias del Club</h5>
-      <p v-if="calendario && calendario.fechas && calendario.fechas.length" class="monitor-fechas-linea"><strong>Fechas de actividades:</strong> {{ resumenFechasPorMes(calendario.fechas) }}</p>
+
 
       <!-- TABLA DE ASISTENCIAS SIEMPRE VISIBLE PARA MOSTRAR FECHAS -->
       <div v-if="fechasData.length" class="mobile-date-navigation" aria-label="Mover fechas">
@@ -58,7 +58,7 @@
          <thead class="text-center modern-table-header">
            <tr>
              <th class="header-cell">Nombre</th>
-             <th v-for="fecha in fechasData" :key="fecha" class="header-cell date-cell" :class="{'fecha-especial':fechasMeta[fecha] && fechasMeta[fecha].tipo!=='Club'}" :aria-label="fechaConMes(fecha) + (fechasMeta[fecha]?.nombre ? ' · '+fechasMeta[fecha].tipo+': '+fechasMeta[fecha].nombre : '')" :title="fechaConMes(fecha) + (fechasMeta[fecha]?.nombre ? ' · '+fechasMeta[fecha].tipo+': '+fechasMeta[fecha].nombre : '')">{{ fechaCortaConMes(fecha) }}<small v-if="fechasMeta[fecha] && fechasMeta[fecha].tipo!=='Club'"> *</small></th>
+             <th v-for="fecha in fechasData" :key="fecha" class="header-cell date-cell" :class="{'fecha-especial':fechasMeta[fecha] && fechasMeta[fecha].tipo!=='Club'}" :aria-label="fechaConMes(fecha) + (fechasMeta[fecha]?.nombre ? ' · '+fechasMeta[fecha].tipo+': '+fechasMeta[fecha].nombre : '')" :title="fechaConMes(fecha) + (fechasMeta[fecha]?.nombre ? ' · '+fechasMeta[fecha].tipo+': '+fechasMeta[fecha].nombre : '')"><span class="fecha-dia">{{ fecha.slice(8, 10) }}</span><span class="fecha-mes">{{ fechaCortaConMes(fecha).split(' ')[1] }}</span><span v-if="fechasMeta[fecha]?.nombre || (fechasMeta[fecha]?.tipo && fechasMeta[fecha].tipo !== 'Club')" class="fecha-evento">{{ fechasMeta[fecha].nombre || fechasMeta[fecha].tipo.replace(/^Club\s*\+\s*/, '') }}</span></th>
              <th class="header-cell">Estatus</th>
              <th class="header-cell">Evaluación</th>
            </tr>
@@ -91,13 +91,13 @@
              </td>
             <td class="text-center">
               <button
-                v-if="!isEvaluated(alumno) && puedeEvaluar(alumno)"
+                v-if="!isEvaluated(alumno)"
                 class="btn btn-sm btn-outline-primary"
                 @click="openEvalModal(alumno)"
               >
                 Evaluar
               </button>
-              <span v-else-if="isEvaluated(alumno)" class="badge bg-secondary">Evaluado</span>
+              <button v-else-if="isEvaluated(alumno)" class="btn btn-sm btn-outline-primary" :disabled="descargandoEvaluacion" @click="descargarWord(alumno)">Descargar evaluación PDF</button>
             </td>
           </tr>
         </tbody>
@@ -169,8 +169,8 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="(criterio, i) in criteriosList" :key="i">
-                      <td class="text-center">{{ i + 1 }}</td>
+                    <tr v-for="(criterio, i) in criteriosList" :key="i" :class="{'criterio-contestado': Number.isInteger(evalForm['criterio_' + (i+1)])}">
+                      <td class="text-center">{{ i + 1 }}<span v-if="Number.isInteger(evalForm['criterio_' + (i+1)])" class="respuesta-marca" aria-label="Criterio contestado">✓</span></td>
                       <td>{{ criterio }}</td>
                       <td v-for="val in 5" :key="val" class="text-center">
                         <input 
@@ -194,7 +194,7 @@
             <div class="row">
               <div class="col-md-6">
                 <label class="form-label"><strong>Valor numérico de la actividad Cultural y/o Deportiva:</strong></label>
-                <div class="form-control bg-light">{{ evaluationSummary ? evaluationSummary.valor_numerico.toFixed(2) : "Califica los siete criterios" }}</div>
+                <div class="form-control bg-light">{{ evaluationSummary ? evaluationSummary.valor_numerico : "Califica los siete criterios" }}</div>
               </div>
               <div class="col-md-6">
                 <label class="form-label"><strong>Nivel de desempeño alcanzado de la actividad Cultural y/o Deportiva:</strong></label>
@@ -215,9 +215,10 @@
 </template>
 
 <script>
+import { descargarEvaluacionAlumno } from '../servicios/descargar-evaluacion';
 import { revisarAsistencia } from '../servicios/acreditacion.js';
 import api from '../servicios/cliente-http';
-import { fechasListas, fechaCortaConMes as fechaCortaConMesTexto, resumenFechasPorMes as resumenFechasTexto } from '../servicios/calendario-listas';
+import { fechasListas, fechaConMes as fechaConMesTexto, fechaCortaConMes as fechaCortaConMesTexto } from '../servicios/calendario-listas';
 import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 import axios from "axios";
 import { getPeriodoActivo, getAsistenciasPorClub, actualizarAsistencia, getAlumnos, saveEvaluacion, getEvaluatedStudents, getClubs } from "../servicios/api";
@@ -246,6 +247,7 @@ export default {
         texto: "",
         tipo: ""
       },
+      descargandoEvaluacion: false,
       alumnosData: [],
       fechasData: [],
       fechasMeta: {},
@@ -288,6 +290,13 @@ export default {
     }
   },
   methods: {
+    async descargarWord(alumno) {
+      if(this.descargandoEvaluacion)return;
+      this.descargandoEvaluacion=true;
+      try { await descargarEvaluacionAlumno(this.usuarioActual.club_asignado,alumno.id); }
+      catch(error){this.mostrarMensaje(error.message || 'No se pudo descargar la evaluación','alert-danger');}
+      finally{this.descargandoEvaluacion=false;}
+    },
     desplazarFechas(direccion) {
       const contenedor = this.$refs.attendanceScroll;
       if (!contenedor) return;
@@ -301,9 +310,6 @@ export default {
     },
     fechaConMes(fecha) {
       return fechaConMesTexto(fecha);
-    },
-    resumenFechasPorMes(fechas) {
-      return resumenFechasTexto(fechas);
     },
     fechaCorta(fecha) {
       return fechaCortaConMesTexto(fecha);
@@ -333,9 +339,6 @@ export default {
         texto: 'No acreditado',
         clase: 'status-not-accredited'
       };
-    },
-    puedeEvaluar(alumno) {
-      return this.estadoAsistencia(alumno).clase === 'status-accredited';
     },
     getInitials(nombre, apellido) {
       let initials = "";
@@ -583,3 +586,14 @@ export default {
 </script>
 
 <style scoped src="./Monitor.css"></style>
+
+<style scoped>
+.fecha-dia,.fecha-mes{display:block;line-height:1.5;white-space:nowrap;}
+.attendance-table-scroll .fecha-evento{display:block;white-space:normal;overflow-wrap:anywhere;text-transform:none;font-size:.7rem;line-height:1.3;margin:5px auto 0;min-width:90px;max-width:140px;}
+</style>
+
+<style scoped>
+.criterio-contestado > td {background:#e8f5eb !important;--bs-table-bg:#e8f5eb;--bs-table-accent-bg:transparent;transition:background-color .2s;}
+.respuesta-marca{display:block;color:#287542;font-weight:700;font-size:.85rem;}
+@media(prefers-reduced-motion:reduce){.criterio-contestado > td{transition:none;}}
+</style>

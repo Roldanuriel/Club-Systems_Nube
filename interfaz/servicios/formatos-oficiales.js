@@ -1,3 +1,4 @@
+import { evaluationInteger } from './reglas-evaluacion.js';
 import { evaluationCriteria, performanceNames } from './reglas-evaluacion.js';
 import { nombreCompleto } from './nombres.js';
 
@@ -30,7 +31,7 @@ export function renderOfficialFormat(code, data, details, studentId) {
       <table><thead><tr><th>No.</th><th>Criterios a evaluar</th>${performanceNames.map(name => `<th>${name}</th>`).join('')}</tr></thead><tbody>
       ${(data.evaluacion_config?.preguntas || evaluationCriteria).map((criterion, index) => `<tr><td>${index + 1}</td><td>${escape(criterion)}</td>${performanceNames.map((_, level) => `<td class="mark">${Number(student['criterio_' + (index + 1)]) === level ? 'X' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="observations">Observaciones: ${escape(student.observaciones)}</p>
-      <p>Valor numérico de la actividad: <b>${Number(student.valor_numerico).toFixed(2)}</b></p>
+      <p>Valor numérico de la actividad: <b>${evaluationInteger(student.valor_numerico)}</b></p>
       <p>Nivel de desempeño alcanzado: <b>${escape(performanceNames[Number(student.nivel_desempeno)])}</b></p>`;
   } else throw new Error('Formato no compatible');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>TecNM-VI-PO-${code}</title><style>
