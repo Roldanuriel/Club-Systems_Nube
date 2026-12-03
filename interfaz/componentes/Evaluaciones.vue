@@ -1,6 +1,7 @@
 <template>
   <div>
     <h4 class="text-primary mb-3">Evaluaciones</h4><p v-if="errorWord" class="alert alert-danger" role="alert">{{ errorWord }}</p>
+    <p class="periodo-etiqueta"><span>Periodo</span><strong>{{ periodoEtiqueta }}</strong></p>
 
     <!-- Búsqueda de alumnos -->
     <div v-if="vista === 'evaluaciones'" class="mb-4">
@@ -249,7 +250,8 @@
 import { descargarEvaluacionAlumno } from '../servicios/descargar-evaluacion';
 import { revisarAsistencia } from '../servicios/acreditacion.js';
 import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
-import { getAsistenciasPorClub, getFirmas, saveConfig, getConfig, getEvaluatedStudents } from "../servicios/api";
+import { periodoMeses } from '../servicios/periodos';
+import { getAsistenciasPorClub, getFirmas, saveConfig, getConfig, getEvaluatedStudents, getPeriodoActivo } from "../servicios/api";
 
 export default {
   name: "Evaluaciones",
@@ -263,6 +265,7 @@ export default {
       searchSuggestions: [],
       selectedStudent: null,
       previewData: null,
+      periodoActivo: null,
       alumnosPorClub: {},
       evaluadosPorClub: {},
       collapsedClubs: {},
@@ -277,6 +280,10 @@ export default {
     puedeGestionarFormatos() {
       const rol = String(this.usuarioActual?.rol || this.usuarioActual?.tipo || '').toUpperCase();
       return rol === 'SUPERADMIN';
+    },
+    periodoEtiqueta() {
+      const meses = periodoMeses(this.periodoActivo?.fecha_inicio, this.periodoActivo?.fecha_fin);
+      return meses || this.periodoActivo?.nombre || 'No hay periodo activo';
     },
     sortedClubs() {
       if (!this.clubs) return [];
@@ -481,6 +488,7 @@ export default {
   },
   async mounted() {
     await this.loadCargos();
+    try { this.periodoActivo = (await getPeriodoActivo()).data; } catch { /* Sin periodo activo se conserva la vista. */ }
     await this.loadAllData();
     // Auto-refresco cada 30 segundos
     this.refreshInterval = setInterval(() => this.loadAllData(), 30000);

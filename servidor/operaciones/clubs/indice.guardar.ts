@@ -9,6 +9,7 @@ const requestSchema = z.object({
   tipo: z.enum(['CULTURAL', 'DEPORTIVO']).default('CULTURAL'),
   descripcion: z.string().trim().min(1).max(255),
   cupo_limite: z.coerce.number().int().min(1).max(50),
+  extemporaneo: z.coerce.boolean().optional().default(false),
   id_responsable: z.union([z.coerce.number().int().positive(), z.null()]).optional()
 });
 export default defineEventHandler(async event => {
@@ -38,8 +39,7 @@ export default defineEventHandler(async event => {
   });
   let result: any;
   try {
-    ;
-    [result] = await db().execute('INSERT INTO clubs (nombre, tipo, descripcion, cupo_limite, id_responsable) VALUES (?, ?, ?, ?, ?)', [data.nombre, data.tipo, data.descripcion, data.cupo_limite, data.id_responsable ?? null]);
+    [result] = await db().execute('INSERT INTO clubs (nombre, tipo, descripcion, cupo_limite, extemporaneo, activo, id_responsable) VALUES (?, ?, ?, ?, ?, TRUE, ?)', [data.nombre, data.tipo, data.descripcion, data.cupo_limite, data.extemporaneo ? 1 : 0, data.id_responsable ?? null]);
   } catch (error: any) {
     if (error?.code === 'ER_DUP_ENTRY') throw createError({
       statusCode: 409,

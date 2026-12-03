@@ -25,6 +25,18 @@ export default defineEventHandler(async event => {
     statusCode: 403,
     statusMessage: 'Este club no está asignado al monitor'
   });
+  if (validatedBody.data.id_club) {
+    const [currentRows] = await db().query<any[]>('SELECT a.id_club, a.periodo_id, p.estado FROM alumnos a JOIN periodos p ON p.id = a.periodo_id WHERE a.id = ? LIMIT 1', [id]);
+    const actual = currentRows[0];
+    if (actual && Number(actual.id_club) !== Number(validatedBody.data.id_club)) {
+      if (String(actual.estado) !== 'ACTIVO') throw createError({ statusCode: 409, statusMessage: 'Solo se puede cambiar de club dentro del periodo activo' });
+      const [clubs] = await db().query<any[]>('SELECT id, cupo_limite, COALESCE(activo, TRUE) AS activo, (SELECT COUNT(*) FROM alumnos a WHERE a.id_club = c.id AND a.periodo_id = ?) AS cupo_ocupado FROM clubs c WHERE c.id = ? LIMIT 1', [actual.periodo_id, validatedBody.data.id_club]);
+      const club = clubs[0];
+      if (!club) throw createError({ statusCode: 404, statusMessage: 'Club no encontrado' });
+      if (!club.activo) throw createError({ statusCode: 409, statusMessage: 'El club seleccionado ya no está disponible' });
+      if (Number(club.cupo_ocupado || 0) >= Number(club.cupo_limite || 0)) throw createError({ statusCode: 409, statusMessage: 'El club seleccionado ya no tiene cupo disponible' });
+    }
+  }
   const fields: string[] = [];
   const values: Array<string | number> = [];
   for (const [key, raw] of Object.entries(validatedBody.data)) {

@@ -1,0 +1,21 @@
+import { z } from 'zod';
+import { requireUser } from '../../utilidades/autenticacion';
+import { db } from '../../utilidades/conexion';
+import { audit } from '../../utilidades/auditoria';
+import { textPattern, titleCase } from '../../utilidades/validacion';
+const schema = z.object({ nombre: z.string().trim().min(1).max(100), abreviatura: z.string().trim().min(1).max(20) });
+export default defineEventHandler(async event => {
+  const user = await requireUser(event, ['SUPERADMIN']);
+  const body = schema.safeParse(await readBody(event));
+  if (!body.success) throw createError({ statusCode: 422, statusMessage: 'Datos de carrera inválidos' });
+  const nombre = titleCase(body.data.nombre);
+  const abreviatura = body.data.abreviatura.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ. ]/g, '').trim();
+  if (!textPattern.test(nombre)) throw createError({ statusCode: 422, statusMessage: 'El nombre solo debe contener letras' });
+  const [dup] = await db().execute<any[]>('SELECT id FROM carreras WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(?)) LIMIT 1', [nombre]);
+  if (dup.length) throw createError({ statusCode: 409, statusMessage: 'Ya existe una carrera con ese nombre' });
+  const [result] = await db().execute<any>('INSERT INTO carreras (nombre, abreviatura) VALUES (?, ?)', [nombre, abreviatura]);
+  const id = Number(result.insertId);
+  await audit(user.id, 'CARRERA_CREADA', `Carrera ${id} ${nombre}`);
+  setResponseStatus(event, 201);
+  return { status: 'success', data: { id, nombre, abreviatura } };
+});

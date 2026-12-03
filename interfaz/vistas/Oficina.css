@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Outfit:wght@500;600;700&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Outfit:wght@500;600;700&display=swap');
 
 * {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -419,7 +419,7 @@
 .section-chevron { transition: transform 0.25s ease; font-size: 1rem; }
 .menu-section-open .section-chevron { transform: rotate(180deg); }
 .menu-section:nth-child(3) > .menu-section-title::after {
-  content: '⌄';
+  content: 'âŒ„';
   font-size: 1rem;
   transition: transform 0.25s ease;
 }
@@ -728,10 +728,10 @@
   transform: translateY(10px);
 }
 
-/* La identidad visual es la misma para administración y superadministración. */
+/* La identidad visual es la misma para administraciÃ³n y superadministraciÃ³n. */
 .app-container,.main-content {background:var(--fondo-institucional);}
 
-/* Navegación institucional: desplazamiento suave sin ocultar las opciones. */
+/* NavegaciÃ³n institucional: desplazamiento suave sin ocultar las opciones. */
 .sidebar-superadmin {background:linear-gradient(155deg,#edf3ff,#dce7fb)!important;color:#183159;box-shadow:8px 0 30px #18315915;}
 .sidebar-superadmin .app-name,.sidebar-superadmin .profile-name,.sidebar-superadmin .profile-role {color:#183159!important;}
 .school-navigation {overflow-y:auto;min-height:0;flex:1;padding:10px 14px 24px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#7899dd transparent;}
@@ -743,7 +743,7 @@
 .school-navigation button:focus-visible {outline:3px solid #0066cc;outline-offset:2px;}
 .school-navigation i {font-size:1.12rem;flex-shrink:0;}
 @media(prefers-reduced-motion:reduce){.school-navigation{scroll-behavior:auto}.school-navigation button{transition:none;transform:none}}
-/* Panel compacto y navegación desplegable. */
+/* Panel compacto y navegaciÃ³n desplegable. */
 .compact-identity{display:flex;align-items:center;gap:10px;padding:18px 14px;margin:12px;background:#ffffffb8;border:1px solid #fff;border-radius:26px 26px 12px 26px;color:#19345d;box-shadow:0 8px 24px #233f7010}.identity-mark{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,#1593f3,#3449e9);color:white;font-weight:750;font-size:.85rem}.identity-copy{display:flex;flex-direction:column;min-width:0;flex:1}.identity-copy strong{font-size:.96rem;letter-spacing:-.03em}.identity-copy span{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.identity-copy small{font-size:.64rem;color:#5b7295}.identity-toggle{border:0;background:#e8efff;color:#3159b4;border-radius:50%;width:30px;height:30px;flex-shrink:0}.sidebar-collapsed .compact-identity{flex-wrap:wrap;justify-content:center;padding:10px 3px;margin:8px 4px}
 .school-navigation-group{margin-bottom:6px}.school-navigation .group-toggle{font-size:.77rem;font-weight:650;border-radius:24px;padding:12px 10px;background:#ffffff55}.group-toggle span{flex:1}.group-chevron{font-size:.7rem!important;transition:transform .28s}.group-chevron.rotated{transform:rotate(180deg)}.group-reveal{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s ease,opacity .25s}.group-reveal.expanded{grid-template-rows:1fr;opacity:1}.group-items{overflow:hidden;min-height:0}.group-items button{border-radius:22px 9px 22px 22px;margin:4px 0;font-size:.8rem;padding-left:22px}.school-navigation button.selected{box-shadow:0 5px 13px #2359dc26}.school-navigation{padding:5px 12px 16px}.sidebar-superadmin{border-radius:0 32px 32px 0!important}.sidebar-superadmin .sidebar-footer{padding:12px}.school-navigation button:hover i{transform:rotate(-8deg) scale(1.12)}.school-navigation i{transition:transform .25s}
 .content :deep(h1),.content :deep(h2),.content :deep(h3),.content :deep(h4){font-family:'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:-.035em;font-weight:700;color:#17335e}.content :deep(.users-page > h3){font-family:'Bahnschrift','Segoe UI',sans-serif}.content :deep(.students-page > h3){font-family:'Century Gothic','Trebuchet MS',sans-serif}
@@ -765,7 +765,7 @@
 @media(prefers-reduced-motion:reduce){.group-reveal,.group-chevron,.school-navigation i,:deep(.modern-records .btn){transition:none}.school-navigation button:hover i,:deep(.modern-records .btn:hover){transform:none}}
 .compact-identity{padding:12px 10px;margin:10px;gap:8px}.identity-copy strong{white-space:nowrap;font-size:.84rem}.identity-copy span{font-size:.68rem}.identity-copy small{font-size:.6rem}.identity-mark{width:32px;height:32px;font-size:.7rem}.identity-toggle{width:24px;height:28px}.school-navigation .group-toggle{padding:9px 10px;font-size:.72rem;min-height:42px;gap:8px}.school-navigation-group{margin-bottom:4px}.school-navigation .group-toggle i{font-size:.95rem}.group-items button{padding:9px 12px;font-size:.76rem}
 
-/* Identidad grafito: navegación oscura y contenido claro. */
+/* Identidad grafito: navegaciÃ³n oscura y contenido claro. */
 .sidebar.sidebar-superadmin,.sidebar.sidebar-admin{background:linear-gradient(155deg,#20262e,#14191f)!important;color:#e8edf5;box-shadow:8px 0 32px #0b0f1426;border-right:1px solid #ffffff12;border-radius:0 26px 26px 0!important}
 .compact-identity{background:transparent;border:0;box-shadow:none;border-bottom:1px solid #ffffff12;border-radius:0;margin:12px;padding:14px 4px 20px;gap:10px}.identity-copy strong{color:#f5f7fa;font-family:'Manrope',sans-serif;font-size:.9rem;letter-spacing:-.025em}.identity-copy small{color:#9ca3af;font-size:.7rem;margin-top:3px}.brand-symbol{display:grid;place-items:center;width:32px;height:36px;color:#7dd3fc;font-size:1.5rem}.identity-toggle{background:#ffffff0c;color:#b6c4d8;border:1px solid #ffffff12;border-radius:8px;transition:background .25s}.identity-toggle:hover{background:#ffffff20}
 .school-navigation{padding:8px 12px 16px;scrollbar-color:#46505f transparent}.school-navigation .group-toggle{background:transparent;color:#aab6c7;font-size:.77rem;border-radius:12px;padding:12px 10px;font-weight:500}.school-navigation .group-toggle[aria-expanded=true]{color:#f5f7fa;background:#ffffff08}.school-navigation button:hover{background:#ffffff0b;color:#f5f7fa;transform:translateX(2px)}.school-navigation button{color:#aab6c7;font-family:'Inter',sans-serif}.group-items{padding-left:8px}.group-items button{border-radius:10px;margin:3px 0;padding:11px 12px;font-size:.78rem}.school-navigation button.selected{background:linear-gradient(105deg,#7dd3fc25,#7dd3fc0c);color:#a9e5ff;box-shadow:inset 3px 0 #7dd3fc;border-radius:10px}.group-reveal{transition:grid-template-rows .3s ease,opacity .3s ease}.school-navigation i{font-size:1rem!important}.sidebar-collapsed .group-items{padding:0}.sidebar-collapsed .compact-identity{gap:6px}
@@ -778,9 +778,9 @@
 .school-navigation{scrollbar-color:#8ba9dd transparent}.school-navigation .group-toggle{color:#456187}.school-navigation .group-toggle[aria-expanded=true]{color:#183159;background:#ffffff70}.school-navigation button{color:#456187}.school-navigation button:hover{background:#ffffffa0;color:#183159}.school-navigation button.selected{background:linear-gradient(120deg,#168df0,#314bea);color:#fff;box-shadow:0 5px 15px #2359dc26}
 .account-summary{border-top-color:#b8cbed80}.account-summary strong{color:#183159}.account-summary small{color:#597299}.account-summary .identity-mark{background:linear-gradient(135deg,#168df0,#314bea);color:white;border-color:#ffffff80}.logout-btn{color:#3159b4!important}.logout-btn:hover{color:#183159!important;background:#ffffff80!important}
 
-/* Títulos de páginas: centrados y diferenciados del texto de lectura. */
+/* TÃ­tulos de pÃ¡ginas: centrados y diferenciados del texto de lectura. */
 .content :deep(h1),.content :deep(h2),.content :deep(h3),.content :deep(h4),.content :deep(.users-page>h3),.content :deep(.students-page>h3){font-family:'Outfit','Trebuchet MS',sans-serif!important;text-align:center;font-weight:600;letter-spacing:-.025em}
-/* Navegación automática en azul institucional. */
+/* NavegaciÃ³n automÃ¡tica en azul institucional. */
 .sidebar.sidebar-superadmin,.sidebar.sidebar-admin{background:linear-gradient(165deg,#f0f6ff 0%,#dbe9ff 48%,#bfd5fb 100%)!important;border:1px solid #fff9;box-shadow:8px 0 35px #2455a51a;transition:width .3s ease,transform .3s ease}
 .sidebar .account-summary{margin:0 14px 14px;padding:12px;border:1px solid #fff9;border-radius:18px;background:#ffffff65}.sidebar-collapsed .account-summary{margin:0 4px 12px;padding:8px 2px;justify-content:center}.sidebar .compact-identity{margin-bottom:4px;border-bottom:0}.sidebar-collapsed .group-reveal{display:none}.sidebar-collapsed .school-navigation .group-toggle{justify-content:center;padding:12px 4px}.school-navigation button.selected{background:linear-gradient(115deg,#126ee5,#454ee5);box-shadow:0 5px 16px #245dd536}.content{transition:margin-left .3s ease}
 .content{--page-accent:#295cc7;--page-icon:'\f3fc'}
@@ -800,7 +800,7 @@
 .system-notices.club-success-notice{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);width:420px;max-width:calc(100vw - 32px)}.club-success-notice .notice-success{width:100%;text-align:center;border-radius:26px;border:1px solid #d2e4fc;box-shadow:0 24px 90px #20498540}.club-success-notice .toast-header{padding:24px;background:linear-gradient(130deg,#e0efff,#eef2ff)}.club-success-notice .toast-header i{font-size:1.5rem;color:#2477dd}.club-success-notice .toast-body{padding:30px 24px;font-family:'Manrope',sans-serif;font-size:1.15rem;font-weight:700;color:#24549b}
 .club-success-notice .notice-success{border-color:#a0daba;background:linear-gradient(145deg,#f6fff9,#e5f8ed)}.club-success-notice .toast-header{background:#d9f5e5;color:#166b40}.club-success-notice .toast-header i{color:#179354;font-size:2rem}.club-success-notice .toast-body{color:#146b3c}
 
-/* Menú fijo: solo se oculta con el botón, sin hover ni foco. */
+/* MenÃº fijo: solo se oculta con el botÃ³n, sin hover ni foco. */
 .sidebar.sidebar-oculto {
   transform: translateX(-100%) !important;
   pointer-events: none;
@@ -876,4 +876,883 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* =========================================================
+   Tema administrativo: neutro + gama azul
+   - Fondos claros y neutros para no cansar la vista.
+   - Azul para acciones principales y navegaciÃ³n activa.
+   - Textos oscuros con contraste alto.
+   - Rojo reservado solo para eliminar / errores.
+   ========================================================= */
+.app-container.tema-admin {
+  --admin-azul-900: #0b2545;
+  --admin-azul-800: #113a6b;
+  --admin-azul-700: #164e8c;
+  --admin-azul-600: #1a5fa8;
+  --admin-azul-500: #2b7cc4;
+  --admin-azul-300: #8ec5ea;
+  --admin-azul-200: #bfdcf2;
+  --admin-azul-100: #dcebf8;
+  --admin-azul-50: #f1f7fc;
+  --admin-neutral-900: #16233a;
+  --admin-neutral-700: #33445f;
+  --admin-neutral-500: #4b5d78;
+  --admin-neutral-300: #b3c1d4;
+  --admin-neutral-200: #d3dceb;
+  --admin-neutral-100: #e8eef7;
+  --admin-neutral-50: #f6f9fd;
+
+  --brand: #1a5fa8;
+  --brand-dark: #113a6b;
+  --brand-soft: #e3effa;
+  --text-dark: #16233a;
+  --text-muted: #4b5d78;
+  --surface: #eef4fb;
+  --fondo-institucional: linear-gradient(135deg, #f6f9fd 0%, #eef3fb 55%, #dfe9f6 100%);
+  --degradado-accion: linear-gradient(115deg, #1a5fa8 0%, #164e8c 55%, #113a6b 100%);
+  --degradado-navegacion: linear-gradient(165deg, #f7fafe 0%, #e7eff9 55%, #d9e5f3 100%);
+  --bs-primary: #1a5fa8;
+  --bs-primary-rgb: 26, 95, 168;
+  --bs-link-color: #164e8c;
+
+  color: var(--admin-neutral-900);
+}
+
+/* Fondos generales neutros */
+.app-container.tema-admin,
+.app-container.tema-admin .content,
+.app-container.tema-admin .main-content {
+  background: var(--fondo-institucional) !important;
+}
+
+.app-container.tema-admin .content {
+  color: var(--admin-neutral-900);
+}
+
+/* Barra lateral clara, neutra y con acentos azules */
+.app-container.tema-admin .sidebar.sidebar-admin,
+.app-container.tema-admin .sidebar.sidebar-superadmin {
+  background: linear-gradient(165deg, #f7fafe 0%, #e7eff9 55%, #d9e5f3 100%) !important;
+  color: var(--admin-neutral-900) !important;
+  border-right: 1px solid #ffffffb0;
+  box-shadow: 8px 0 32px #16233a14;
+}
+
+.app-container.tema-admin .sidebar::before {
+  background:
+    radial-gradient(ellipse at 0% 20%, rgba(43, 124, 196, 0.10) 0%, transparent 70%),
+    radial-gradient(ellipse at 100% 80%, rgba(17, 58, 107, 0.07) 0%, transparent 70%);
+}
+
+.app-container.tema-admin .app-name,
+.app-container.tema-admin .profile-name,
+.app-container.tema-admin .identity-copy strong,
+.app-container.tema-admin .account-summary strong {
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .profile-role,
+.app-container.tema-admin .identity-copy small,
+.app-container.tema-admin .account-summary small {
+  color: var(--admin-neutral-500) !important;
+}
+
+.app-container.tema-admin .app-icon,
+.app-container.tema-admin .fallback-avatar,
+.app-container.tema-admin .identity-mark {
+  background: linear-gradient(135deg, #1a5fa8 0%, #164e8c 55%, #113a6b 100%) !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .avatar-glow {
+  background: linear-gradient(135deg, #2b7cc4, #1a5fa8, #164e8c);
+}
+
+.app-container.tema-admin .status-indicator {
+  border-color: #e7eff9;
+}
+
+.app-container.tema-admin .brand-symbol {
+  color: var(--admin-azul-600);
+}
+
+.app-container.tema-admin .identity-toggle {
+  background: #ffffffd9;
+  color: var(--admin-azul-700);
+  border-color: var(--admin-neutral-200);
+}
+
+.app-container.tema-admin .identity-toggle:hover {
+  background: #fff;
+}
+
+.app-container.tema-admin .account-summary {
+  border-top-color: #c2d3e880;
+}
+
+/* NavegaciÃ³n: texto oscuro legible y selecciÃ³n azul */
+.app-container.tema-admin .school-navigation .group-toggle,
+.app-container.tema-admin .school-navigation .group-toggle[aria-expanded="true"] {
+  color: var(--admin-neutral-700);
+}
+
+.app-container.tema-admin .school-navigation .group-toggle[aria-expanded="true"] {
+  background: #ffffff90;
+  color: var(--admin-azul-800);
+}
+
+.app-container.tema-admin .school-navigation button {
+  color: var(--admin-neutral-700);
+}
+
+.app-container.tema-admin .school-navigation button:hover {
+  background: #ffffffa0;
+  color: var(--admin-azul-800);
+}
+
+.app-container.tema-admin .school-navigation button.selected {
+  background: linear-gradient(120deg, #1a5fa8 0%, #164e8c 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 15px #113a6b33 !important;
+}
+
+.app-container.tema-admin .school-navigation button:focus-visible,
+.app-container.tema-admin .identity-toggle:focus-visible,
+.app-container.tema-admin .collapse-btn:focus-visible {
+  outline: 3px solid var(--admin-azul-500);
+  outline-offset: 2px;
+}
+
+.app-container.tema-admin .menu-section-title {
+  color: var(--admin-neutral-500);
+}
+
+.app-container.tema-admin .menu-section-title:hover {
+  color: var(--admin-azul-800);
+}
+
+.app-container.tema-admin .nav-item {
+  color: var(--admin-neutral-700);
+}
+
+.app-container.tema-admin .nav-item:hover {
+  background: #ffffffa0;
+}
+
+.app-container.tema-admin .nav-item-active {
+  background: linear-gradient(135deg, #1a5fa8 0%, #164e8c 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 15px #113a6b26 !important;
+}
+
+.app-container.tema-admin .nav-item-active::before {
+  display: none;
+}
+
+/* Mantiene el texto y los iconos por encima del fondo del elemento activo. */
+.app-container.tema-admin .nav-item > .nav-icon,
+.app-container.tema-admin .nav-item > .nav-label,
+.app-container.tema-admin .nav-item > .nav-badge,
+.app-container.tema-admin .nav-item > .nav-active-indicator {
+  position: relative;
+  z-index: 1;
+}
+
+.app-container.tema-admin .nav-item-active .nav-icon,
+.app-container.tema-admin .nav-item-active .nav-label {
+  color: #fff !important;
+}
+
+.app-container.tema-admin .school-navigation button.selected,
+.app-container.tema-admin .school-navigation button.selected i,
+.app-container.tema-admin .school-navigation button.selected span {
+  color: #fff !important;
+}
+
+.app-container.tema-admin .nav-active-indicator {
+  background: linear-gradient(180deg, #8ec5ea, #1a5fa8);
+  box-shadow: 0 0 10px #2b7cc466;
+}
+
+.app-container.tema-admin .nav-badge {
+  background: linear-gradient(135deg, #1a5fa8, #164e8c);
+  color: #fff;
+}
+
+.app-container.tema-admin .logout-btn {
+  color: #8a3b3b !important;
+}
+
+.app-container.tema-admin .logout-btn:hover {
+  background: #fff1f1 !important;
+  color: #7f1d1d !important;
+}
+
+/* Acentos de pÃ¡gina en distintos tonos azules */
+.app-container.tema-admin .content[data-page="Gestion"] { --page-accent: #113a6b !important; }
+.app-container.tema-admin .content[data-page="Clubes"] { --page-accent: #164e8c !important; }
+.app-container.tema-admin .content[data-page="Listas"] { --page-accent: #1a5fa8 !important; }
+.app-container.tema-admin .content[data-page="AlumnosR"],
+.app-container.tema-admin .content[data-page="AlumnosSR"] { --page-accent: #0f5f93 !important; }
+.app-container.tema-admin .content[data-page="Evaluaciones"] { --page-accent: #164e8c !important; }
+.app-container.tema-admin .content[data-page="Pagos"],
+.app-container.tema-admin .content[data-page="Adeudos"] { --page-accent: #0d6a9e !important; }
+.app-container.tema-admin .content[data-page="Constancias"],
+.app-container.tema-admin .content[data-page="Solicitudes"] { --page-accent: #1a5fa8 !important; }
+.app-container.tema-admin .content[data-page="Periodos"],
+.app-container.tema-admin .content[data-page="Reinscripciones"] { --page-accent: #0f5f93 !important; }
+.app-container.tema-admin .content[data-page="Auditoria"],
+.app-container.tema-admin .content[data-page="ConfiguracionDocumental"],
+.app-container.tema-admin .content[data-page="CargaFormatos"],
+.app-container.tema-admin .content[data-page="ConfiguracionHorarios"] { --page-accent: #113a6b !important; }
+
+.app-container.tema-admin .content :deep(h1),
+.app-container.tema-admin .content :deep(h2),
+.app-container.tema-admin .content :deep(h3),
+.app-container.tema-admin .content :deep(h4),
+.app-container.tema-admin .content :deep(h5),
+.app-container.tema-admin .content :deep(.page-title),
+.app-container.tema-admin .content :deep(.users-page > h3),
+.app-container.tema-admin .content :deep(.students-page > h3) {
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .content :deep(h3:first-child)::before,
+.app-container.tema-admin .content :deep(.page-title)::before {
+  background: #e3effa !important;
+  border-color: #ffffff !important;
+  color: var(--admin-azul-600) !important;
+  box-shadow: 0 8px 20px #113a6b16 !important;
+}
+
+.app-container.tema-admin .content :deep(p),
+.app-container.tema-admin .content :deep(label),
+.app-container.tema-admin .content :deep(td),
+.app-container.tema-admin .content :deep(th),
+.app-container.tema-admin .content :deep(.text-muted) {
+  color: var(--admin-neutral-700);
+}
+
+/* Botones: azul para acciones principales, neutro para secundarias */
+.app-container.tema-admin .content :deep(.btn-primary),
+.app-container.tema-admin .content :deep(.btn-success),
+.app-container.tema-admin .content :deep(.modern-records .btn-primary),
+.app-container.tema-admin .content :deep(.modern-records .btn-success) {
+  background: linear-gradient(120deg, #1a5fa8 0%, #164e8c 55%, #113a6b 100%) !important;
+  border-color: #1a5fa8 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px #113a6b1f;
+}
+
+.app-container.tema-admin .content :deep(.btn-primary:hover),
+.app-container.tema-admin .content :deep(.btn-success:hover),
+.app-container.tema-admin .content :deep(.modern-records .btn-primary:hover),
+.app-container.tema-admin .content :deep(.modern-records .btn-success:hover) {
+  background: linear-gradient(120deg, #1a5fa8 0%, #164e8c 100%) !important;
+  border-color: #113a6b !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-outline-primary) {
+  background: #fff !important;
+  border-color: #1a5fa8 !important;
+  color: #164e8c !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-outline-primary:hover),
+.app-container.tema-admin .content :deep(.btn-outline-primary:focus) {
+  background: #1a5fa8 !important;
+  border-color: #1a5fa8 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-warning),
+.app-container.tema-admin .content :deep(.modern-records .btn-warning) {
+  background: #ecf4ff !important;
+  border-color: #bfdcf2 !important;
+  color: #164e8c !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-warning:hover),
+.app-container.tema-admin .content :deep(.modern-records .btn-warning:hover) {
+  background: #dcebf8 !important;
+  border-color: #8ec5ea !important;
+  color: #113a6b !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-danger),
+.app-container.tema-admin .content :deep(.modern-records .btn-danger) {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-light) {
+  background: #f6f9fd !important;
+  border-color: var(--admin-neutral-200) !important;
+  color: var(--admin-neutral-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.btn:disabled),
+.app-container.tema-admin .content :deep(.btn.disabled) {
+  cursor: not-allowed;
+  opacity: 0.58;
+  box-shadow: none;
+}
+
+.app-container.tema-admin .content :deep(.btn:focus-visible) {
+  outline: 3px solid #8ec5ea;
+  outline-offset: 3px;
+}
+
+/* Formularios con foco azul y texto oscuro */
+.app-container.tema-admin .content :deep(.form-control),
+.app-container.tema-admin .content :deep(.form-select),
+.app-container.tema-admin .content :deep(input[type="search"]),
+.app-container.tema-admin .content :deep(textarea) {
+  background: #fbfdff !important;
+  border-color: #c7d6ea !important;
+  color: var(--admin-neutral-900) !important;
+}
+
+.app-container.tema-admin .content :deep(.form-control:focus),
+.app-container.tema-admin .content :deep(.form-select:focus),
+.app-container.tema-admin .content :deep(input[type="search"]:focus),
+.app-container.tema-admin .content :deep(textarea:focus) {
+  border-color: #1a5fa8 !important;
+  box-shadow: 0 0 0 0.2rem rgba(26, 95, 168, 0.16) !important;
+}
+
+.app-container.tema-admin .content :deep(.form-control::placeholder),
+.app-container.tema-admin .content :deep(input::placeholder),
+.app-container.tema-admin .content :deep(textarea::placeholder) {
+  color: #6b7f97 !important;
+}
+
+/* Tarjetas, tablas y listas */
+.app-container.tema-admin .content :deep(.card),
+.app-container.tema-admin .content :deep(.modal-content),
+.app-container.tema-admin .content :deep(.asistente-editor) {
+  border-color: #dfe8f4 !important;
+}
+
+.app-container.tema-admin .content :deep(.modern-records) {
+  background: #fbfdff !important;
+  border-color: #dfe9f6 !important;
+}
+
+.app-container.tema-admin .content :deep(.modern-records table th) {
+  background: #e6f0fb !important;
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .content :deep(.modern-records table td) {
+  color: var(--admin-neutral-900) !important;
+}
+
+.app-container.tema-admin .content :deep(.modern-records table tr:hover td) {
+  background: #f0f6ff !important;
+}
+
+.app-container.tema-admin .content :deep(.modern-records .form-control),
+.app-container.tema-admin .content :deep(.modern-records .form-select),
+.app-container.tema-admin .content :deep(.modern-records input[type="search"]) {
+  background: #fbfdff !important;
+  border-color: #c7d6ea !important;
+  color: var(--admin-neutral-900) !important;
+}
+
+/* Listas: fechas, eventos y encabezados de club */
+.app-container.tema-admin .content :deep(.lists-page) {
+  background: #fbfdff !important;
+}
+
+.app-container.tema-admin .content :deep(.lista-fechas) {
+  background: #f4f9ff !important;
+  border-color: #c9dbf0 !important;
+}
+
+.app-container.tema-admin .content :deep(.lista-fechas strong) {
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .content :deep(.lista-fechas .fechas-linea),
+.app-container.tema-admin .content :deep(.eventos-linea p) {
+  color: #22344f !important;
+}
+
+.app-container.tema-admin .content :deep(.eventos-resumen-linea) {
+  background: #f1f7fc !important;
+  border-color: #bfdcf2 !important;
+}
+
+.app-container.tema-admin .content :deep(.eventos-linea) {
+  border-top-color: #c9dbf0 !important;
+}
+
+.app-container.tema-admin .content :deep(.eventos-linea b) {
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.club-list header) {
+  background: #edf5ff !important;
+}
+
+.app-container.tema-admin .content :deep(.club-list),
+.app-container.tema-admin .content :deep(.category-section > h4) {
+  border-color: #d3dceb !important;
+}
+
+.app-container.tema-admin .content :deep(.period-banner) {
+  background: #ecf4ff !important;
+  border-color: #c9dbf0 !important;
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .content :deep(.club-totals strong) {
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.category) {
+  background: #dcebf8 !important;
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.horario-resumen) {
+  background: #f4f9ff !important;
+  border-color: #c9dbf0 !important;
+  color: var(--admin-neutral-500) !important;
+}
+
+.app-container.tema-admin .content :deep(.horario-resumen strong) {
+  color: var(--admin-azul-800) !important;
+}
+
+/* Paneles de configuraciÃ³n y periodos */
+.app-container.tema-admin .content :deep(.horarios-panel),
+.app-container.tema-admin .content :deep(.periodos-panel),
+.app-container.tema-admin .content :deep(.format-section) {
+  background: #fbfdff !important;
+  border-color: #d3dceb !important;
+}
+
+.app-container.tema-admin .content :deep(.resumen-item),
+.app-container.tema-admin .content :deep(.horarios-calendario),
+.app-container.tema-admin .content :deep(.calendar-preview),
+.app-container.tema-admin .content :deep(.lugar-club) {
+  background: #f4f9ff !important;
+  border-color: #c9dbf0 !important;
+}
+
+.app-container.tema-admin .content :deep(.resumen-item strong),
+.app-container.tema-admin .content :deep(.lugar-club > strong) {
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .content :deep(.section-heading) {
+  background: linear-gradient(120deg, #edf5ff, #fbfdff) !important;
+  color: var(--admin-azul-800) !important;
+}
+
+.app-container.tema-admin .content :deep(.section-heading > i:first-child) {
+  background: #dcebf8 !important;
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.dia-opcion.dia-activo) {
+  background: linear-gradient(135deg, #1a5fa8, #113a6b) !important;
+  border-color: #113a6b !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px #113a6b30 !important;
+}
+
+.app-container.tema-admin .content :deep(.fechas-chips .fecha-especial),
+.app-container.tema-admin .content :deep(.calendar-preview .special-date) {
+  background: #f1f7fc !important;
+  border-color: #8ec5ea !important;
+  color: var(--admin-azul-800) !important;
+}
+
+/* Avisos y notificaciones */
+.app-container.tema-admin .content :deep(.alert) {
+  border-color: #c9dbf0 !important;
+  border-left-color: #1a5fa8 !important;
+  background: #f4f9ff !important;
+  color: #1b2c46 !important;
+}
+
+.app-container.tema-admin .content :deep(.alert-danger) {
+  border-color: #f3c2c2 !important;
+  border-left-color: #b91c1c !important;
+  background: #fff5f5 !important;
+  color: #7f1d1d !important;
+}
+
+.system-notices .notice-card {
+  background: #fbfdfff5;
+  border-color: #dfe9f6;
+  color: var(--admin-neutral-900);
+}
+
+.system-notices .notice-card .toast-header {
+  background: #e6f0fb;
+  color: var(--admin-azul-800);
+}
+
+.system-notices .notice-error .toast-header {
+  background: #fff0f0;
+  color: #991b1b;
+}
+
+/* BotÃ³n flotante para mostrar el menÃº */
+.app-container.tema-admin .mostrar-menu {
+  background: linear-gradient(135deg, #1a5fa8, #113a6b);
+  border-color: #ffffffb0;
+  box-shadow: 0 10px 28px rgba(22, 78, 140, 0.35);
+}
+
+.app-container.tema-admin .mostrar-menu:hover {
+  box-shadow: 0 14px 34px rgba(22, 78, 140, 0.45);
+}
+
+.app-container.tema-admin .mostrar-menu:focus-visible {
+  outline: 3px solid #8ec5ea;
+}
+
+.app-container.tema-admin .sidebar-toggle-mobile {
+  background: linear-gradient(135deg, #1a5fa8, #164e8c);
+  box-shadow: 0 4px 20px rgba(17, 58, 107, 0.3);
+}
+
+/* Modal del asistente: encabezado azul suave */
+.app-container.tema-admin .content :deep(.asistente-register-header) {
+  background: linear-gradient(120deg, #e3effa, #f7fafe) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-logo-mark) {
+  background: linear-gradient(135deg, #1a5fa8 0%, #113a6b 100%) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-type-active) {
+  background: linear-gradient(135deg, rgba(43, 124, 196, 0.06), rgba(17, 58, 107, 0.03)) !important;
+  border-color: #1a5fa8 !important;
+  box-shadow: 0 4px 15px rgba(26, 95, 168, 0.12) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-step-current) {
+  background: linear-gradient(135deg, #1a5fa8 0%, #113a6b 100%) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 15px rgba(26, 95, 168, 0.3) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-step-done) {
+  background: #dcebf8 !important;
+  border-color: #1a5fa8 !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-step-current .asistente-dot-number) {
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-step-done .asistente-dot-number) {
+  color: #164e8c !important;
+}
+
+/* Texto blanco sobre tarjetas y encabezados de color */
+.app-container.tema-admin .content :deep(.text-white),
+.app-container.tema-admin .content :deep(.text-white h1),
+.app-container.tema-admin .content :deep(.text-white h2),
+.app-container.tema-admin .content :deep(.text-white h3),
+.app-container.tema-admin .content :deep(.text-white h4),
+.app-container.tema-admin .content :deep(.text-white h5),
+.app-container.tema-admin .content :deep(.text-white h6),
+.app-container.tema-admin .content :deep(.text-white p),
+.app-container.tema-admin .content :deep(.text-white span),
+.app-container.tema-admin .content :deep(.text-white small),
+.app-container.tema-admin .content :deep(.text-white strong),
+.app-container.tema-admin .content :deep(.text-white div) {
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.text-white) {
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.card-header.text-white),
+.app-container.tema-admin .content :deep(.card-header.text-white h1),
+.app-container.tema-admin .content :deep(.card-header.text-white h2),
+.app-container.tema-admin .content :deep(.card-header.text-white h3),
+.app-container.tema-admin .content :deep(.card-header.text-white h4),
+.app-container.tema-admin .content :deep(.card-header.text-white h5),
+.app-container.tema-admin .content :deep(.card-header.text-white p),
+.app-container.tema-admin .content :deep(.card-header.text-white span),
+.app-container.tema-admin .content :deep(.card-header.text-white small),
+.app-container.tema-admin .content :deep(.card-header.text-white strong) {
+  color: #fff !important;
+}
+
+/* Tablas genÃ©ricas del administrador */
+.app-container.tema-admin .content :deep(.table thead th),
+.app-container.tema-admin .content :deep(thead) {
+  background: #e6f0fb !important;
+  color: var(--admin-azul-800) !important;
+  border-color: #d3dceb !important;
+}
+
+.app-container.tema-admin .content :deep(.table td),
+.app-container.tema-admin .content :deep(.table th) {
+  border-color: #dbe4f0 !important;
+  color: var(--admin-neutral-900) !important;
+}
+
+.app-container.tema-admin .content :deep(.table tbody tr:hover td) {
+  background: #f0f6ff !important;
+}
+
+/* Buscadores y campos de componentes antiguos */
+.app-container.tema-admin .content :deep(.student-search input),
+.app-container.tema-admin .content :deep(.clubs-search input),
+.app-container.tema-admin .content :deep(.lugar-dias input),
+.app-container.tema-admin .content :deep(.evento-fila input),
+.app-container.tema-admin .content :deep(.evento-fila select) {
+  background: #fbfdff !important;
+  border-color: #c7d6ea !important;
+  color: var(--admin-neutral-900) !important;
+}
+
+.app-container.tema-admin .content :deep(.student-search input:focus),
+.app-container.tema-admin .content :deep(.clubs-search input:focus),
+.app-container.tema-admin .content :deep(.lugar-dias input:focus),
+.app-container.tema-admin .content :deep(.evento-fila input:focus),
+.app-container.tema-admin .content :deep(.evento-fila select:focus) {
+  border-color: #1a5fa8 !important;
+  box-shadow: 0 0 0 3px rgba(26, 95, 168, 0.16) !important;
+}
+
+.app-container.tema-admin .content :deep(.clubs-search i),
+.app-container.tema-admin .content :deep(.clubs-search input::placeholder) {
+  color: #6b7f97 !important;
+}
+
+/* Botones secundarios que aÃºn tenÃ­an azul */
+.app-container.tema-admin .content :deep(.evento-atajos button),
+.app-container.tema-admin .content :deep(.evento-agregar) {
+  background: #f4f9ff !important;
+  border-color: #b6cfe8 !important;
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.evento-atajos button:hover),
+.app-container.tema-admin .content :deep(.evento-agregar:hover) {
+  background: #dcebf8 !important;
+  border-color: #8ec5ea !important;
+  color: var(--admin-azul-800) !important;
+}
+
+/* Tarjetas y chips neutros */
+.app-container.tema-admin .content :deep(.club-information),
+.app-container.tema-admin .content :deep(.club-totals > div) {
+  background: #fbfdff !important;
+  border-color: #dbe4f0 !important;
+}
+
+.app-container.tema-admin .content :deep(.club-totals span),
+.app-container.tema-admin .content :deep(.club-information header p),
+.app-container.tema-admin .content :deep(.club-people),
+.app-container.tema-admin .content :deep(.resumen-item small),
+.app-container.tema-admin .content :deep(.fechas-chips small) {
+  color: var(--admin-neutral-500) !important;
+}
+
+.app-container.tema-admin .content :deep(.fechas-chips span),
+.app-container.tema-admin .content :deep(.lista-fechas span) {
+  background: #fbfdff !important;
+  border-color: #d3dceb !important;
+  color: #22344f !important;
+}
+
+.app-container.tema-admin .content :deep(.estado-chip.cerrado) {
+  background: #eef2f8 !important;
+  color: var(--admin-neutral-500) !important;
+}
+
+/* Insignias de la auditorÃ­a y de usuarios */
+.app-container.tema-admin .content :deep(.bg-primary) {
+  background-color: #1a5fa8 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.bg-success) {
+  background-color: #1a5fa8 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.bg-info) {
+  background-color: #0e7490 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.bg-warning) {
+  background-color: #b45309 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.bg-secondary) {
+  background-color: #4b5d78 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.bg-danger) {
+  background-color: #b91c1c !important;
+  color: #fff !important;
+}
+
+/* Toasts locales de componentes */
+.app-container.tema-admin .content :deep(.toast-local.success) {
+  background: #1a5fa8 !important;
+}
+
+.app-container.tema-admin .content :deep(.toast-local.error) {
+  background: #b91c1c !important;
+}
+
+/* Contraste fino: acciones y subtÃ­tulos */
+.app-container.tema-admin .content :deep(.btn-outline-danger) {
+  color: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-outline-danger:hover),
+.app-container.tema-admin .content :deep(.btn-outline-danger:focus) {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-outline-secondary) {
+  color: #4b5d78 !important;
+  border-color: #94a3b8 !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-outline-secondary:hover),
+.app-container.tema-admin .content :deep(.btn-outline-secondary:focus) {
+  background: #4b5d78 !important;
+  border-color: #4b5d78 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.club-information small),
+.app-container.tema-admin .content :deep(.club-information .club-people span) {
+  color: var(--admin-neutral-500) !important;
+}
+
+.app-container.tema-admin .content :deep(.club-list header span),
+.app-container.tema-admin .content :deep(.calendario-encabezado span),
+.app-container.tema-admin .content :deep(.resumen-item span),
+.app-container.tema-admin .content :deep(.eventos-encabezado span),
+.app-container.tema-admin .content :deep(.lugar-dias label) {
+  color: var(--admin-neutral-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.section-heading span),
+.app-container.tema-admin .content :deep(.section-heading small) {
+  color: var(--admin-neutral-700) !important;
+}
+
+/* Textos secundarios de los asistentes */
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-header-subtitle),
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-type-desc),
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-step-hint),
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-step-label-mini),
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-preview-card p),
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-preview-cupo),
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-cancel-link) {
+  color: var(--admin-neutral-500) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-cancel-link:hover) {
+  color: var(--admin-neutral-900) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-dot-number) {
+  color: var(--admin-neutral-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-step-current .asistente-dot-number) {
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-step-done .asistente-dot-number) {
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-section-badge) {
+  background: #dcebf8 !important;
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-required) {
+  color: #b91c1c !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-info-banner) {
+  background: linear-gradient(135deg, #f1f7fc, #dcebf8) !important;
+  color: var(--admin-azul-700) !important;
+}
+
+.app-container.tema-admin .content :deep(.asistente-editor .asistente-info-banner span) {
+  background: #1a5fa8 !important;
+  color: #fff !important;
+}
+
+/* Acciones propias de la carga de alumnos */.app-container.tema-admin .content :deep(.btn-import) {
+  background: #0e7490 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-import:hover:not(:disabled)) {
+  background: #155e75 !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-asignar),
+.app-container.tema-admin .content :deep(.btn-quedo) {
+  background: #1a5fa8 !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-asignar:hover:not(:disabled)),
+.app-container.tema-admin .content :deep(.btn-quedo:hover:not(:disabled)) {
+  background: #164e8c !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-eliminar) {
+  color: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-eliminar:hover:not(:disabled)) {
+  background: #b91c1c !important;
+  color: #fff !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-eliminar-sm) {
+  color: #6b7f97 !important;
+}
+
+.app-container.tema-admin .content :deep(.btn-eliminar-sm:hover) {
+  color: #b91c1c !important;
+}
+
+.app-container.tema-admin .content :deep(.check-ok) {
+  color: #1a5fa8 !important;
+}
+
+.app-container.tema-admin .content :deep(.text-warn) {
+  color: #b45309 !important;
+}
+
+.app-container.tema-admin .content :deep(.opcion-otro) {
+  background: #4b5d78 !important;
+  color: #fff !important;
 }

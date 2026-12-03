@@ -4,14 +4,13 @@
     
     <div v-if="message" class="alert" :class="failed ? 'alert-danger' : 'alert-success'" role="status">{{ message }}</div>
     <form v-if="manage && !configurationOnly" class="upload-panel row g-3 align-items-end" @submit.prevent="upload">
-      <div class="col-md-4"><label class="form-label">Etiqueta <span class="optional">opcional</span></label><input v-model="name" class="form-control" placeholder="Ej. Agosto–Diciembre 2026"></div>
-      <div class="col-md-5"><label class="form-label">Seleccionar archivo</label><input ref="fileInput" type="file" class="form-control" accept=".doc,.docx" @change="file = $event.target.files[0] || null"></div>
-      <div class="col-md-3"><button class="btn btn-primary w-100" :disabled="busy || !file">{{ busy ? 'Cargando…' : 'Guardar versión' }}</button></div>
+      <div class="col-md-8"><label class="form-label">Seleccionar archivo</label><input ref="fileInput" type="file" class="form-control" accept=".doc,.docx" @change="file = $event.target.files[0] || null"></div>
+      <div class="col-md-4"><button class="btn btn-primary w-100" :disabled="busy || !file">{{ busy ? 'Cargando…' : 'Guardar versión' }}</button></div>
       <div v-if="!sectionCode" class="col-12"><label for="format-destination" class="form-label">¿Dónde usar este archivo?</label><select id="format-destination" v-model="destination" class="form-select"><option value="automatico">Detectar automáticamente</option><option value="registro">003-01 · Registro de participantes</option><option value="constancia">003-05 · Constancia</option><option value="resultados">Resultados del club y firmas</option><option value="evaluacion">Evaluación del monitor</option></select></div>
       <div class="col-12"><details class="quiet-help"><summary>Acerca del archivo</summary><p>Se conserva el nombre y contenido del Word. El Word .docx de evaluación se usa como plantilla para las descargas en PDF. Los demás documentos usan el diseño del sistema.</p></details></div>
     </form>
     <div v-for="template in templates.filter(t=>!sectionCode || t.codigo===sectionCode)" :key="template.codigo" class="active-document">
-      <i class="bi bi-file-earmark-word document-file-icon" aria-hidden="true"></i><div class="active-document-copy"><small>{{template.documento ? 'ARCHIVO VIGENTE' : 'SIN ARCHIVO'}} · {{template.codigo}}</small><strong>{{ template.documento?.nombre_original || 'Carga la primera versión' }}</strong></div>
+      <i class="bi bi-file-earmark-word document-file-icon" aria-hidden="true"></i><div class="active-document-copy"><small>{{template.documento ? 'ARCHIVO VIGENTE' : 'SIN ARCHIVO'}} · {{template.codigo}}</small><strong>{{ template.documento ? 'Documento vigente para esta sección' : 'Carga la primera versión' }}</strong></div>
       <button v-if="template.documento" class="btn btn-sm btn-outline-primary ms-2" @click="download(template.documento)">Descargar original</button><button v-if="manage && !configurationOnly && template.documento" class="btn btn-sm btn-outline-danger ms-2" :disabled="busy" @click="remove(template.documento)">Quitar formato</button>
     </div>
     <details v-if="manage && !configurationOnly && documents.some(d=>!sectionCode || d.formato_codigo===sectionCode)" class="document-history"><summary>Versiones anteriores <span>{{documents.filter(d=>!sectionCode || d.formato_codigo===sectionCode).length}}</span></summary>
@@ -82,7 +81,7 @@ export default {
         const form = new FormData();
         form.append('archivo', this.file); form.append('tipo', 'OTRO'); form.append('uso', 'formato'); form.append('nombre', this.name); form.append('destino', this.destination);
         const result = await uploadDocumento(form);
-        this.failed = false; this.message = `${result.data.nombre_original} actualizado para todos los clubs en: ${result.data.destino}.`;
+        this.failed = false; this.message = `Formato actualizado para todos los clubs en: ${result.data.destino}.`;
         this.file = null; this.name = ''; this.$refs.fileInput.value = '';
         await this.refresh();
       } catch (error) { this.error(error); } finally { this.busy = false; }

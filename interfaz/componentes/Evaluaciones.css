@@ -28,6 +28,9 @@
 .acciones-preview { width: 300px; background: #f8f9fa; padding: 20px; border-radius: 8px; height: fit-content; margin-left: 20px; }
 
 .text-primary { color: #2d3561 !important; }
+.periodo-etiqueta { display: flex; align-items: center; gap: 8px; margin: -0.25rem 0 1rem; font-size: 0.85rem; color: #42536b; }
+.periodo-etiqueta span { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7c94; }
+.periodo-etiqueta strong { font-size: 0.95rem; color: #2d3561; }
 .mb-3 { margin-bottom: 1rem; }
 .mb-4 { margin-bottom: 1.5rem; }
 .mt-2 { margin-top: 0.5rem; }

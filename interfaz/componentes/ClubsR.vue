@@ -24,8 +24,8 @@
         </thead>
         <tbody>
           <!-- Usamos clubsConOcupados en lugar de clubs -->
-          <tr v-for="(club, index) in clubsConOcupados" :key="(club.id || club.nombre) + '-' + index">
-            <td>{{ club.nombre }}</td>
+          <tr v-for="(club, index) in clubsVisibles" :key="(club.id || club.nombre) + '-' + index">
+            <td>{{ club.nombre }} <span v-if="club.extemporaneo" class="badge bg-warning text-dark ms-1">Extemporáneo</span></td>
             <td>
               <span :class="['badge', club.tipo === 'DEPORTIVO' ? 'bg-primary' : 'bg-secondary']">
                 {{ club.tipo || 'CULTURAL' }}
@@ -44,6 +44,27 @@
       </table>
     </div>
     <p v-else-if="!modalOnly" class="text-muted">No hay clubs registrados.</p>
+
+    <div v-if="!modalOnly && clubsExtemporaneos.length" class="mt-4">
+      <h4 class="h5 mb-3">Clubes extemporáneos</h4>
+      <table class="table table-bordered table-striped align-middle">
+        <thead class="table-warning">
+          <tr><th>Nombre</th><th>Tipo</th><th>Descripción</th><th>Cupo</th><th>Ocupados</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="club in clubsExtemporaneos" :key="'ext-'+(club.id||club.nombre)">
+            <td>{{ club.nombre }} <span class="badge bg-warning text-dark ms-1">Extemporáneo</span></td>
+            <td><span :class="['badge', club.tipo === 'DEPORTIVO' ? 'bg-primary' : 'bg-secondary']">{{ club.tipo || 'CULTURAL' }}</span></td>
+            <td>{{ club.descripcion }}</td><td>{{ club.cupo }}</td><td>{{ club.ocupados }}</td>
+            <td>
+              <button class="btn btn-outline-primary btn-sm me-2" @click="verAsistencias(club)">Ver lista y asistencias</button>
+              <button v-if="canManage" class="btn btn-warning btn-sm me-2" @click="startEdit(club)">Editar</button>
+              <button v-if="canManage" class="btn btn-danger btn-sm" @click="confirmDelete(club)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div v-if="!modalOnly && clubSeleccionado" class="card border-0 shadow-sm mt-4">
       <div class="card-header text-white d-flex justify-content-between align-items-center" style="background:var(--brand)">
@@ -228,6 +249,14 @@
                         </div>
 
                         <div class="asistente-form-field asistente-field-full">
+                          <label class="asistente-field-check" for="asistente-extemporaneo">
+                            <input id="asistente-extemporaneo" v-model="localClub.extemporaneo" type="checkbox" />
+                            <span>Club extemporáneo</span>
+                          </label>
+                          <small class="asistente-field-hint">Marca esta opción si el club se registra fuera del periodo ordinario.</small>
+                        </div>
+
+                        <div class="asistente-form-field asistente-field-full">
                           <label class="asistente-field-label" for="asistente-descripcion">Descripción <span class="asistente-required">*</span></label>
                           <textarea
                             v-model="localClub.descripcion"
@@ -388,7 +417,8 @@ export default {
         nombre: '',
         tipo: 'CULTURAL',
         descripcion: '',
-        cupo: 0
+        cupo: 0,
+        extemporaneo: false
       },
       deleteSeconds:5,deleteTimer:null,deleteReadyAt:0,intentado:false,formError:'',confirmarEdicion:false,
       currentStep: 1,
@@ -526,7 +556,8 @@ export default {
         nombre: '',
         tipo: 'CULTURAL',
         descripcion: '',
-        cupo: 0
+        cupo: 0,
+        extemporaneo: false
       };
       new bootstrap.Modal(document.getElementById('modalClubsR')).show();
     },
@@ -539,7 +570,8 @@ export default {
         nombre: c.nombre,
         tipo: c.tipo || 'CULTURAL',
         descripcion: c.descripcion,
-        cupo: c.cupo
+        cupo: c.cupo,
+        extemporaneo: Boolean(c.extemporaneo)
       };
       new bootstrap.Modal(document.getElementById('modalClubsR')).show();
     },
@@ -617,13 +649,15 @@ export default {
       this.confirmarEdicion=false;
       if (this.editingIndex === null) {
         this.$emit('add-club', {
-          ...this.localClub
+          ...this.localClub,
+          extemporaneo: Boolean(this.localClub.extemporaneo)
         }, 'Usuario Oficina');
       } else {
         this.$emit('edit-club', {
           id: this.editingIndex,
           club: {
-            ...this.localClub
+            ...this.localClub,
+            extemporaneo: Boolean(this.localClub.extemporaneo)
           }
         }, 'Usuario Oficina');
       }
@@ -666,4 +700,4 @@ export default {
 </script>
 
 <style scoped src="./AsistenteRegistro.css"></style>
-<style scoped>.edit-confirmation{margin:0!important;padding:36px 28px;text-align:center;background:linear-gradient(135deg,#fff9dd,#ffedaf);border:2px solid #efc654;border-radius:24px;color:#795711}.edit-confirmation strong{display:block;font-size:1.25rem}.confirmation-symbol{display:block;font-size:2.6rem;margin-bottom:16px}.edit-confirmation .btn-warning{background:#f2c441;color:#513c0b;border-color:#dfb334}#confirmDeleteClub .asistente-editor{border:2px solid #e05a6a;background:#fff5f6}#confirmDeleteClub .modal-header{background:#ffe0e5!important}#confirmDeleteClub .modal-title{color:#ac203c}#confirmDeleteClub .modal-body{text-align:center;color:#8c2840}#confirmDeleteClub .btn-danger{background:#d52949;border-color:#c0213e;font-weight:700}#confirmDeleteClub .btn-danger:disabled{background:#f5b0bd;color:#702136;border-color:#eda0b0;opacity:1}</style>
+<style scoped>.edit-confirmation{margin:0!important;padding:36px 28px;text-align:center;background:linear-gradient(135deg,#fff9dd,#ffedaf);border:2px solid #efc654;border-radius:24px;color:#795711}.edit-confirmation strong{display:block;font-size:1.25rem}.confirmation-symbol{display:block;font-size:2.6rem;margin-bottom:16px}.edit-confirmation .btn-warning{background:#f2c441;color:#513c0b;border-color:#dfb334}#confirmDeleteClub .asistente-editor{border:2px solid #e05a6a;background:#fff5f6}#confirmDeleteClub .modal-header{background:#ffe0e5!important}#confirmDeleteClub .modal-title{color:#ac203c!important}#confirmDeleteClub .modal-body{text-align:center;color:#8c2840}#confirmDeleteClub .btn-danger{background:#d52949;border-color:#c0213e;font-weight:700}#confirmDeleteClub .btn-danger:disabled{background:#f5b0bd;color:#702136;border-color:#eda0b0;opacity:1}</style>

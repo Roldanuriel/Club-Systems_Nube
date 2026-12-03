@@ -169,6 +169,7 @@ export default {
     };
   },
   computed: {
+    semestresOrdenados() { return [...(this.semestres || [])].sort((a,b)=>Number(a.numero||a)-Number(b.numero||b)); },
     alumnosFiltrados() {
       const termino = this.normalizarBusqueda(this.busquedaAplicada);
       if (!termino) return this.alumnos;

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="selector-club asistente-type-selector" role="radiogroup" aria-label="Selecciona club">
     <button
       v-for="club in clubes"
@@ -18,13 +18,13 @@
       </div>
       <div class="asistente-type-info">
         <span class="asistente-type-name">{{ club.nombre }}</span>
-        <span class="asistente-type-desc">{{ etiquetaTipo(club) }} · {{ disponible(club) }} lugares disponibles</span>
+        <span class="asistente-type-desc">{{ etiquetaTipo(club) }} Â· {{ disponible(club) }} lugares disponibles</span>
       </div>
       <div class="asistente-type-radio" :class="{ 'asistente-radio-checked': esSeleccionado(club) }">
         <div class="asistente-radio-dot"></div>
       </div>
     </button>
-    <p v-if="!clubes.length" class="selector-club-vacio">No hay clubs registrados. Crea un club en la sección Clubes antes de registrar alumnos.</p>
+    <p v-if="!clubes.length" class="selector-club-vacio">{{ soloConCupo ? 'No hay clubs con cupo disponible en este momento.' : 'No hay clubs registrados. Crea un club en la sección Clubes antes de registrar alumnos.' }}</p>
   </div>
 </template>
 <script>
@@ -35,9 +35,18 @@ export default {
     modelValue: { default: '' }
   },
   emits: ['update:modelValue'],
+  props: {
+    clubs: { type: Array, default: () => [] },
+    modelValue: { default: '' },
+    soloConCupo: { type: Boolean, default: false }
+  },
   computed: {
     clubes() {
-      return [...(this.clubs || [])].sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
+      const lista = [...(this.clubs || [])]
+        .filter(c => c && c.activo !== false && c.activo !== 0)
+        .filter(c => !this.soloConCupo || this.tieneCupo(c))
+        .sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
+      return lista;
     }
   },
   methods: {
@@ -51,12 +60,15 @@ export default {
       const tipo = String(club.tipo || '').toUpperCase();
       if (tipo === 'DEPORTIVO') return 'Deportivo';
       if (tipo === 'CULTURAL') return 'Cultural';
-      return tipo || 'Sin categoría';
+      return tipo || 'Sin categorÃ­a';
     },
     disponible(club) {
       const cupo = Number(club.cupo ?? club.cupo_limite ?? 0);
       const ocupados = Number(club.ocupados ?? club.cupo_ocupado ?? 0);
-      return cupo ? Math.max(0, cupo - ocupados) : '—';
+      return cupo ? Math.max(0, cupo - ocupados) : 0;
+    },
+    tieneCupo(club) {
+      return this.disponible(club) > 0;
     }
   }
 };

@@ -89,14 +89,14 @@
                       <label class="asistente-field-label" for="alumno-carrera">Carrera</label>
                       <select id="alumno-carrera" v-model="form.carrera" class="asistente-field-input" spellcheck="true" lang="es-MX" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
                         <option disabled value="">Selecciona carrera</option>
-                        <option v-for="c in carreras" :key="c.id" :value="c.nombre">{{ c.nombre }}</option>
+                        <option v-for="c in carrerasDisponibles" :key="c.id" :value="c.nombre">{{ c.nombre }}</option>
                       </select>
                     </div>
                     <div class="asistente-form-field">
                       <label class="asistente-field-label" for="alumno-semestre">Semestre</label>
                       <select id="alumno-semestre" v-model="form.semestre" class="asistente-field-input">
                         <option disabled value="">Selecciona semestre</option>
-                        <option v-for="n in 7" :key="n" :value="n">{{ n }}</option>
+                        <option v-for="s in semestresOrdenados" :key="s.id || s.numero || s" :value="s.numero || s">{{ s.numero || s }}</option>
                       </select>
                     </div>
                     <div class="asistente-form-field">
@@ -122,7 +122,7 @@
                   <h3 class="asistente-section-title">Selecciona club</h3>
                   <span class="asistente-section-badge">Paso 2 de 3</span>
                 </div>
-                <SelectorClub :clubs="clubs" :model-value="form.clubId" @update:model-value="form.clubId = $event" />
+                <SelectorClub :clubs="clubs" :model-value="form.clubId" :solo-con-cupo="true" @update:model-value="form.clubId = $event" />
                 <p class="asistente-step-hint">El club seleccionado es el que aparecerá en las listas, asistencias y constancias del alumno.</p>
               </div>
             </div>
@@ -173,7 +173,7 @@
   </div>
 </template>
 <script>
-import { createAlumno } from '../servicios/api';
+import { createAlumno, getCarreras, getSemestres } from '../servicios/api';
 import SelectorClub from './SelectorClub.vue';
 
 const nuevoFormulario = () => ({ nombre: '', apellidoP: '', apellidoM: '', carrera: '', semestre: '', control: '', telefono: '', clubId: '' });
@@ -184,12 +184,15 @@ export default {
   props: {
     clubs: { type: Array, default: () => [] },
     carreras: { type: Array, default: () => [] },
+    semestres: { type: Array, default: () => [] },
     disabled: Boolean
   },
   emits: ['add-alumno', 'request-reload-alumnos'],
   data() {
     return {
       form: nuevoFormulario(),
+      carrerasLocales: [],
+      semestresLocales: [],
       showAddModal: false,
       loading: false,
       error: '',
@@ -197,7 +200,18 @@ export default {
       currentStep: 1
     };
   },
+  watch: {
+    carreras: { immediate: true, handler(v) { if (Array.isArray(v) && v.length) this.carrerasLocales = [...v]; } },
+    semestres: { immediate: true, handler(v) { if (Array.isArray(v) && v.length) this.semestresLocales = [...v]; } }
+  },
   computed: {
+    semestresOrdenados() {
+      const src = (this.semestresLocales?.length ? this.semestresLocales : this.semestres) || [];
+      return [...src].sort((a,b)=>Number(a.numero||a)-Number(b.numero||b));
+    },
+    carrerasDisponibles() {
+      return (this.carrerasLocales?.length ? this.carrerasLocales : this.carreras) || [];
+    },
     clubSeleccionado() {
       return (this.clubs || []).find(c => String(c.id ?? c.nombre) === String(this.form.clubId)) || null;
     },
@@ -205,13 +219,32 @@ export default {
       return [this.form.apellidoP, this.form.apellidoM, this.form.nombre].filter(Boolean).join(' ');
     }
   },
+  async mounted() {
+    await this.cargarCatalogos();
+  },
   methods: {
-    abrir() {
+    async cargarCatalogos() {
+      try {
+        const [carreras, semestres] = await Promise.all([
+          getCarreras().catch(() => []),
+          getSemestres().catch(() => [])
+        ]);
+        if (Array.isArray(carreras) && carreras.length) this.carrerasLocales = carreras;
+        else if (!this.carrerasLocales.length && Array.isArray(this.carreras) && this.carreras.length) this.carrerasLocales = [...this.carreras];
+        if (Array.isArray(semestres) && semestres.length) this.semestresLocales = semestres;
+        else if (!this.semestresLocales.length && Array.isArray(this.semestres) && this.semestres.length) this.semestresLocales = [...this.semestres];
+      } catch (_) {
+        if (!this.carrerasLocales.length && Array.isArray(this.carreras)) this.carrerasLocales = [...this.carreras];
+        if (!this.semestresLocales.length && Array.isArray(this.semestres)) this.semestresLocales = [...this.semestres];
+      }
+    },
+    async abrir() {
       this.form = nuevoFormulario();
       this.error = '';
       this.mensaje = '';
       this.currentStep = 1;
       this.showAddModal = true;
+      await this.cargarCatalogos();
     },
     cerrar() {
       if (!this.loading) this.showAddModal = false;
@@ -278,7 +311,7 @@ export default {
           apellidoM: this.form.apellidoM,
           numeroControl: this.form.control,
           telefono: this.form.telefono || null,
-          carrera_id: this.carreras.find(c => c.nombre === this.form.carrera)?.id || null,
+          carrera_id: this.carrerasDisponibles.find(c => c.nombre === this.form.carrera)?.id || null,
           semestre_id: this.form.semestre ? Number(this.form.semestre) : null,
           id_club: Number.isFinite(id_club) ? id_club : this.clubSeleccionado.nombre
         });

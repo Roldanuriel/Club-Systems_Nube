@@ -4,7 +4,7 @@ import { db, transaction } from '../utilidades/conexion';
 import { audit } from '../utilidades/auditoria';
 import { obtenerAcreditacion } from '../utilidades/acreditacion';
 const schema=z.discriminatedUnion('accion',[
- z.object({accion:z.literal('solicitar'),alumno_id:z.number().int().positive(),motivo:z.string().trim().min(3).max(2000)}),
+ z.object({accion:z.literal('solicitar'),alumno_id:z.number().int().positive(),motivo:z.string().trim().min(3).max(2000),periodo_id:z.number().int().positive().optional()}),
  z.object({accion:z.literal('pago'),alumno_id:z.number().int().positive(),folio:z.string().trim().min(1).max(100),monto:z.number().nonnegative().max(9999999999),solicitud_id:z.number().int().positive().nullable(),verificado:z.literal(true)}),
  z.object({accion:z.literal('material'),alumno_id:z.number().int().positive(),descripcion:z.string().trim().min(3).max(2000)}),
  z.object({accion:z.literal('resolver'),id:z.number().int().positive()}),
