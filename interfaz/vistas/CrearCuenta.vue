@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
 import { getCarreras, uploadFoto } from "../servicios/api";
@@ -11,6 +11,7 @@ const userType = ref("oficina");
 const showSuccessModal = ref(false);
 const alertError = ref("");
 const alertInfo = ref(true);
+const erroresCampo = ref({});
 const registeredUser = ref(null);
 const isLoading = ref(false);
 const isPageVisible = ref(true);
@@ -116,6 +117,8 @@ const onPasswordInput = () => {
   passwordChecked.value = false;
   passwordCheckOk.value = false;
   passwordCheckMsg.value = '';
+  limpiarErrorCampo('password');
+  limpiarErrorCampo('confirmPassword');
 };
 const generatePassword = (length = 8) => {
   const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -157,6 +160,7 @@ const selectUserType = type => {
   userType.value = type;
   alertInfo.value = type === "oficina";
   alertError.value = "";
+  erroresCampo.value = {};
   currentStep.value = 1;
 };
 const handleImageUpload = event => {
@@ -205,26 +209,106 @@ const usuarioValid = computed(() => {
 const passwordsMatch = computed(() => {
   return form.value.password && form.value.password === form.value.confirmPassword;
 });
-const canProceedToStep2 = computed(() => {
-  if (userType.value === 'oficina') {
-    return form.value.nombre && form.value.apellidoP && form.value.apellidoM;
+const ETIQUETAS_CAMPO = {
+  nombre: 'Nombre(s)',
+  apellidoP: 'Apellido paterno',
+  apellidoM: 'Apellido materno',
+  usuario: 'Usuario',
+  password: 'Contraseña',
+  confirmPassword: 'Confirmar contraseña',
+  tipo: 'Tipo de usuario',
+  numeroControl: 'Número de control',
+  telefono: 'Teléfono',
+  carrera: 'Carrera',
+  semestre: 'Semestre',
+  club_asignado: 'Club asignado',
+  general: 'Datos generales'
+};
+const MENSAJES_CAMPO = {
+  nombre: 'Escribe el nombre (solo letras).',
+  apellidoP: 'Escribe el apellido paterno (solo letras).',
+  apellidoM: 'Escribe el apellido materno (solo letras).',
+  usuario: 'Debe tener exactamente 8 caracteres alfanuméricos, con letras y números.',
+  password: 'Debe tener exactamente 8 caracteres, con mayúscula, minúscula, número y carácter especial.',
+  confirmPassword: 'Las contraseñas no coinciden.',
+  numeroControl: 'Debe tener exactamente 8 dígitos.',
+  telefono: 'Debe tener entre 7 y 15 dígitos.',
+  carrera: 'Selecciona una carrera.',
+  semestre: 'Selecciona un semestre.',
+  club_asignado: 'Selecciona un club válido.',
+  general: 'Revisa los datos del formulario.'
+};
+const CAMPOS_PASO_2 = new Set(['usuario', 'password', 'confirmPassword', 'tipo']);
+const limpiarErrorCampo = campo => {
+  if (!erroresCampo.value[campo]) return;
+  const copia = { ...erroresCampo.value };
+  delete copia[campo];
+  erroresCampo.value = copia;
+};
+const aplicarErrores = issues => {
+  const mapa = {};
+  const mensajes = [];
+  (issues || []).forEach(issue => {
+    const campo = issue?.campo || 'general';
+    const etiqueta = issue?.etiqueta || ETIQUETAS_CAMPO[campo] || ETIQUETAS_CAMPO.general;
+    const mensaje = issue?.mensaje || MENSAJES_CAMPO[campo] || MENSAJES_CAMPO.general;
+    if (!mapa[campo]) mapa[campo] = mensaje;
+    if (!mensajes.some(m => m.campo === campo)) mensajes.push({ campo, etiqueta, mensaje });
+  });
+  erroresCampo.value = mapa;
+  if (mensajes.length === 1) {
+    alertError.value = `${mensajes[0].etiqueta}: ${mensajes[0].mensaje}`;
+  } else if (mensajes.length > 1) {
+    alertError.value = `Revisa estos campos: ${mensajes.map(m => m.etiqueta).join(', ')}.`;
   }
-  return form.value.nombre && form.value.apellidoP && form.value.apellidoM && form.value.numeroControl && form.value.telefono && form.value.carrera && form.value.semestre;
-});
-const canProceedToStep3 = computed(() => {
-  return usuarioValid.value && form.value.password && passwordsMatch.value && meetsPolicy(form.value.password).ok;
-});
+};
+const enfocarPrimerError = () => {
+  const campos = Object.keys(erroresCampo.value);
+  if (!campos.length) return;
+  currentStep.value = campos.some(campo => CAMPOS_PASO_2.has(campo)) ? 2 : 1;
+  const enfocar = (intentos) => {
+    const campo = campos.find(nombre => document.querySelector(`[data-campo="${nombre}"]`));
+    if (!campo) {
+      if (intentos > 0) setTimeout(() => enfocar(intentos - 1), 120);
+      return;
+    }
+    const el = document.querySelector(`[data-campo="${campo}"]`);
+    if (!el) return;
+    if (typeof el.focus === 'function') el.focus();
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  nextTick(() => enfocar(6));
+};
 const nextStep = () => {
   alertError.value = "";
+  erroresCampo.value = {};
   if (currentStep.value === 1) {
-    if (!canProceedToStep2.value) {
-      alertError.value = "Por favor completa todos los campos requeridos";
+    const faltantes = {};
+    if (!form.value.nombre) faltantes.nombre = MENSAJES_CAMPO.nombre;
+    if (!form.value.apellidoP) faltantes.apellidoP = MENSAJES_CAMPO.apellidoP;
+    if (!form.value.apellidoM) faltantes.apellidoM = MENSAJES_CAMPO.apellidoM;
+    if (userType.value === 'monitor') {
+      if (!/^\d{8}$/.test(form.value.numeroControl || '')) faltantes.numeroControl = MENSAJES_CAMPO.numeroControl;
+      if (!/^\d{7,15}$/.test(form.value.telefono || '')) faltantes.telefono = MENSAJES_CAMPO.telefono;
+      if (!form.value.carrera) faltantes.carrera = MENSAJES_CAMPO.carrera;
+      if (!form.value.semestre) faltantes.semestre = MENSAJES_CAMPO.semestre;
+    }
+    if (Object.keys(faltantes).length) {
+      erroresCampo.value = faltantes;
+      alertError.value = "Completa los campos marcados en rojo.";
+      enfocarPrimerError();
       return;
     }
     currentStep.value = 2;
   } else if (currentStep.value === 2) {
-    if (!canProceedToStep3.value) {
-      alertError.value = "Por favor completa los campos de acceso correctamente";
+    const faltantes = {};
+    if (!usuarioValid.value) faltantes.usuario = MENSAJES_CAMPO.usuario;
+    if (!meetsPolicy(form.value.password || '').ok) faltantes.password = MENSAJES_CAMPO.password;
+    if (form.value.password !== form.value.confirmPassword) faltantes.confirmPassword = MENSAJES_CAMPO.confirmPassword;
+    if (Object.keys(faltantes).length) {
+      erroresCampo.value = faltantes;
+      alertError.value = "Revisa los campos marcados en rojo.";
+      enfocarPrimerError();
       return;
     }
     currentStep.value = 3;
@@ -234,6 +318,7 @@ const prevStep = () => {
   if (currentStep.value > 1) {
     currentStep.value--;
     alertError.value = "";
+    erroresCampo.value = {};
   }
 };
 const obtenerClubs = async () => {
@@ -261,31 +346,36 @@ const copyToClipboard = async text => {
 };
 const handleRegister = async () => {
   alertError.value = "";
+  erroresCampo.value = {};
   form.value.nombre = normalizarTexto(form.value.nombre);
   form.value.apellidoP = normalizarTexto(form.value.apellidoP);
   form.value.apellidoM = normalizarTexto(form.value.apellidoM);
   form.value.numeroControl = soloNumeros(form.value.numeroControl);
   form.value.telefono = soloNumeros(form.value.telefono);
   form.value.usuario = soloUsuarioAlnum8(form.value.usuario);
+  const faltantes = {};
   const up = usuarioPolicy(form.value.usuario);
   if (!(up.onlyAlnum && up.len8 && up.hasLetterAndDigit)) {
-    alertError.value = "El usuario debe ser alfanumérico, combinar letras y números, y tener exactamente 8 caracteres";
-    return;
+    faltantes.usuario = MENSAJES_CAMPO.usuario;
   }
   if (form.value.password !== form.value.confirmPassword) {
-    alertError.value = "Las contraseñas no coinciden";
-    return;
+    faltantes.confirmPassword = MENSAJES_CAMPO.confirmPassword;
   }
-  const passwordPolicy = meetsPolicy(form.value.password || '');
-  if (!passwordPolicy.ok) {
-    alertError.value = "La contraseña debe tener exactamente 8 caracteres, al menos 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial";
-    return;
+  if (!meetsPolicy(form.value.password || '').ok) {
+    faltantes.password = MENSAJES_CAMPO.password;
   }
   if (userType.value === "monitor") {
-    if (!form.value.numeroControl || !form.value.carrera || !form.value.semestre || !form.value.telefono) {
-      alertError.value = "Completa todos los campos requeridos para Monitor";
-      return;
-    }
+    if (!/^\d{8}$/.test(form.value.numeroControl || '')) faltantes.numeroControl = MENSAJES_CAMPO.numeroControl;
+    if (!/^\d{7,15}$/.test(form.value.telefono || '')) faltantes.telefono = MENSAJES_CAMPO.telefono;
+    if (!form.value.carrera) faltantes.carrera = MENSAJES_CAMPO.carrera;
+    if (!form.value.semestre) faltantes.semestre = MENSAJES_CAMPO.semestre;
+  }
+  if (Object.keys(faltantes).length) {
+    erroresCampo.value = faltantes;
+    const primero = Object.keys(faltantes)[0];
+    alertError.value = `${ETIQUETAS_CAMPO[primero] || 'Datos'}: ${faltantes[primero]}`;
+    enfocarPrimerError();
+    return;
   }
   isLoading.value = true;
   try {
@@ -306,6 +396,7 @@ const handleRegister = async () => {
       }
     });
     if (response.data.status === "success") {
+      erroresCampo.value = {};
       registeredUser.value = {
         nombre: `${form.value.nombre} ${form.value.apellidoP} ${form.value.apellidoM}`,
         tipo: userType.value.toUpperCase(),
@@ -318,13 +409,26 @@ const handleRegister = async () => {
       showSuccessModal.value = true;
       currentStep.value = 1;
     } else {
-      const details = Array.isArray(response.data?.details) ? response.data.details.filter(Boolean).join('. ') : '';
-      alertError.value = details || response.data.message || "Error al registrar el usuario.";
+      const issues = response.data?.data?.issues || response.data?.issues;
+      if (Array.isArray(issues) && issues.length) {
+        aplicarErrores(issues);
+        enfocarPrimerError();
+      } else {
+        const details = Array.isArray(response.data?.details) ? response.data.details.filter(Boolean).join('. ') : '';
+        alertError.value = details || response.data.message || "Error al registrar el usuario.";
+      }
     }
   } catch (error) {
     if (error.response) {
-      const details = Array.isArray(error.response.data?.details) ? error.response.data.details.filter(Boolean).join('. ') : '';
-      alertError.value = details || error.response.data?.message || error.response.data?.error || `Error del servidor: ${error.response.status}`;
+      const datos = error.response.data || {};
+      const issues = datos?.data?.issues || datos?.issues;
+      if (Array.isArray(issues) && issues.length) {
+        aplicarErrores(issues);
+        enfocarPrimerError();
+      } else {
+        const details = Array.isArray(datos.details) ? datos.details.filter(Boolean).join('. ') : '';
+        alertError.value = details || datos.message || datos.statusMessage || datos.error || `Error del servidor: ${error.response.status}`;
+      }
     } else {
       alertError.value = "No hubo respuesta del servidor.";
     }
@@ -353,6 +457,7 @@ const resetForm = () => {
   fotoPreview.value = null;
   userType.value = "oficina";
   alertError.value = "";
+  erroresCampo.value = {};
   alertInfo.value = true;
   generatedPassword.value = null;
   showPassword.value = false;
@@ -603,30 +708,42 @@ onMounted(async () => {
                       <input
                         v-model="form.nombre"
                         class="field-input"
+                        :class="{ 'field-invalid': erroresCampo.nombre }"
+                        data-campo="nombre"
                         type="text"
                         placeholder="Ej: Juan Carlos"
                         autocomplete="given-name"
+                        @input="limpiarErrorCampo('nombre')"
                       />
+                      <small v-if="erroresCampo.nombre" class="field-error">{{ erroresCampo.nombre }}</small>
                     </div>
                     <div class="form-field">
                       <label class="field-label">Apellido Paterno</label>
                       <input
                         v-model="form.apellidoP"
                         class="field-input"
+                        :class="{ 'field-invalid': erroresCampo.apellidoP }"
+                        data-campo="apellidoP"
                         type="text"
                         placeholder="Ej: Pérez"
                         autocomplete="family-name"
+                        @input="limpiarErrorCampo('apellidoP')"
                       />
+                      <small v-if="erroresCampo.apellidoP" class="field-error">{{ erroresCampo.apellidoP }}</small>
                     </div>
                     <div class="form-field">
                       <label class="field-label">Apellido Materno</label>
                       <input
                         v-model="form.apellidoM"
                         class="field-input"
+                        :class="{ 'field-invalid': erroresCampo.apellidoM }"
+                        data-campo="apellidoM"
                         type="text"
                         placeholder="Ej: García"
                         autocomplete="family-name"
+                        @input="limpiarErrorCampo('apellidoM')"
                       />
+                      <small v-if="erroresCampo.apellidoM" class="field-error">{{ erroresCampo.apellidoM }}</small>
                     </div>
                   </div>
 
@@ -643,25 +760,39 @@ onMounted(async () => {
                           <input
                             v-model="form.numeroControl"
                             class="field-input"
+                            :class="{ 'field-invalid': erroresCampo.numeroControl }"
+                            data-campo="numeroControl"
                             type="text"
                             placeholder="8 dígitos"
                             maxlength="8"
+                            @input="limpiarErrorCampo('numeroControl')"
                           />
+                          <small v-if="erroresCampo.numeroControl" class="field-error">{{ erroresCampo.numeroControl }}</small>
                         </div>
                         <div class="form-field">
                           <label class="field-label">Teléfono</label>
                           <input
                             v-model="form.telefono"
                             class="field-input"
+                            :class="{ 'field-invalid': erroresCampo.telefono }"
+                            data-campo="telefono"
                             type="tel"
                             placeholder="10 dígitos"
                             maxlength="15"
+                            @input="limpiarErrorCampo('telefono')"
                           />
+                          <small v-if="erroresCampo.telefono" class="field-error">{{ erroresCampo.telefono }}</small>
                         </div>
                         <div class="form-field">
                           <label class="field-label">Carrera</label>
                           <div class="select-wrapper">
-                            <select v-model.number="form.carrera" class="field-select">
+                            <select
+                              v-model.number="form.carrera"
+                              class="field-select"
+                              :class="{ 'field-invalid': erroresCampo.carrera }"
+                              data-campo="carrera"
+                              @change="limpiarErrorCampo('carrera')"
+                            >
                               <option :value="null">Seleccionar carrera</option>
                               <option v-for="c in carreras" :key="c.id" :value="c.id">{{ c.nombre }}</option>
                             </select>
@@ -671,11 +802,18 @@ onMounted(async () => {
                               </svg>
                             </div>
                           </div>
+                          <small v-if="erroresCampo.carrera" class="field-error">{{ erroresCampo.carrera }}</small>
                         </div>
                         <div class="form-field">
                           <label class="field-label">Semestre</label>
                           <div class="select-wrapper">
-                            <select v-model.number="form.semestre" class="field-select">
+                            <select
+                              v-model.number="form.semestre"
+                              class="field-select"
+                              :class="{ 'field-invalid': erroresCampo.semestre }"
+                              data-campo="semestre"
+                              @change="limpiarErrorCampo('semestre')"
+                            >
                               <option :value="null">Seleccionar semestre</option>
                               <option v-for="n in 12" :key="n" :value="n">{{ n }}° Semestre</option>
                             </select>
@@ -685,11 +823,18 @@ onMounted(async () => {
                               </svg>
                             </div>
                           </div>
+                          <small v-if="erroresCampo.semestre" class="field-error">{{ erroresCampo.semestre }}</small>
                         </div>
                         <div class="form-field full-width">
                           <label class="field-label">Club asignado</label>
                           <div class="select-wrapper">
-                            <select v-model="selectedClubId" class="field-select">
+                            <select
+                              v-model="selectedClubId"
+                              class="field-select"
+                              :class="{ 'field-invalid': erroresCampo.club_asignado }"
+                              data-campo="club_asignado"
+                              @change="limpiarErrorCampo('club_asignado')"
+                            >
                               <option :value="null">-- Ninguno --</option>
                               <option v-for="c in clubs" :key="c.id" :value="c.id">{{ c.nombre }}</option>
                             </select>
@@ -699,6 +844,7 @@ onMounted(async () => {
                               </svg>
                             </div>
                           </div>
+                          <small v-if="erroresCampo.club_asignado" class="field-error">{{ erroresCampo.club_asignado }}</small>
                         </div>
                       </div>
                     </div>
@@ -730,8 +876,10 @@ onMounted(async () => {
                       </div>
                       <input
                         v-model="form.usuario"
-                        @input="form.usuario = soloUsuarioAlnum8(form.usuario)"
+                        @input="form.usuario = soloUsuarioAlnum8(form.usuario); limpiarErrorCampo('usuario')"
                         class="field-input with-left-icon"
+                        :class="{ 'field-invalid': erroresCampo.usuario }"
+                        data-campo="usuario"
                         type="text"
                         placeholder="Ej: ADM00001"
                         maxlength="8"
@@ -751,6 +899,7 @@ onMounted(async () => {
                         </svg>
                       </div>
                     </div>
+                    <small v-if="erroresCampo.usuario" class="field-error">{{ erroresCampo.usuario }}</small>
                   </div>
 
                   <div class="form-field">
@@ -767,6 +916,8 @@ onMounted(async () => {
                         @input="onPasswordInput"
                         :type="showPassword ? 'text' : 'password'"
                         class="field-input with-left-icon"
+                        :class="{ 'field-invalid': erroresCampo.password }"
+                        data-campo="password"
                         placeholder="8 caracteres"
                         minlength="8"
                         maxlength="8"
@@ -787,6 +938,7 @@ onMounted(async () => {
                         </svg>
                       </button>
                     </div>
+                    <small v-if="erroresCampo.password" class="field-error">{{ erroresCampo.password }}</small>
                   </div>
 
                   <div class="form-field">
@@ -800,8 +952,11 @@ onMounted(async () => {
                       </div>
                       <input
                         v-model="form.confirmPassword"
+                        @input="limpiarErrorCampo('confirmPassword')"
                         :type="showConfirmPassword ? 'text' : 'password'"
                         class="field-input with-left-icon"
+                        :class="{ 'field-invalid': erroresCampo.confirmPassword }"
+                        data-campo="confirmPassword"
                         placeholder="Repetir contraseña"
                         minlength="8"
                         maxlength="8"
@@ -836,6 +991,7 @@ onMounted(async () => {
                         </svg>
                       </div>
                     </div>
+                    <small v-if="erroresCampo.confirmPassword" class="field-error">{{ erroresCampo.confirmPassword }}</small>
                   </div>
                 </div>
 

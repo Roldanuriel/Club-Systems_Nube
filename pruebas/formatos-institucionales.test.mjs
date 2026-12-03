@@ -25,6 +25,17 @@ test('reconoce los cuatro códigos sin exigir renombrar el documento', async () 
   assert.equal(chooseTemplate(null,'constancia').code,'003-05');
   assert.equal(chooseTemplate(null,'no-existe'),null);
 });
+test('lee del formato 003-04 las preguntas y los cinco niveles', async () => {
+  const cell = value => `<w:tc><w:t>${value}</w:t></w:tc>`;
+  const row = cells => `<w:tr>${cells.map(cell).join('')}</w:tr>`;
+  const questions = Array.from({ length: 7 }, (_, i) => `Pregunta número ${i + 1} del formato`);
+  const table = `<w:tbl>${row(['No.', 'Criterios a evaluar', 'Insuficiente', 'Suficiente', 'Bueno', 'Notable', 'Excelente'])}${questions.map((question, i) => row([String(i + 1), question, '', '', '', '', ''])).join('')}</w:tbl>`;
+  const documentXml = `<w:document><w:t>TecNM-VI-PO-003-04</w:t>${table}</w:document>`;
+  const result = await inspectDocument('evaluacion.docx', '', await docx('', { 'word/document.xml': documentXml }));
+  assert.equal(result.code, '003-04');
+  assert.deepEqual(result.evaluation.preguntas, questions);
+  assert.deepEqual(result.evaluation.niveles, ['Insuficiente', 'Suficiente', 'Bueno', 'Notable', 'Excelente']);
+});
 test('prepara todos los clubs sin mezclar alumnos y omite evaluaciones pendientes', () => {
   const make = (name, id, evaluated) => ({ club: {nombre: name}, periodo: {nombre:'Actual'}, promotor:name+' monitor', alumnos:[{id,nombre:'Alumno '+name,evaluacion_id:evaluated,valor_numerico:4,nivel_desempeno:4}] });
   const clubs = [make('Ajedrez',1,1),make('Danza',2,null)];

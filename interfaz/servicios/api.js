@@ -3,6 +3,7 @@ import { request } from './peticiones';
 const CLUBS = `${BACKEND}/clubs`;
 const ALUMNOS = `${BACKEND}/alumnos`;
 const CARRERAS = `${BACKEND}/carreras`;
+const SEMESTRES = `${BACKEND}/semestres`;
 const ASISTENCIAS = `${BACKEND}/asistencias`;
 const USUARIOS = `${BACKEND}/usuarios`;
 const UPLOAD = `${BACKEND}/archivos`;
@@ -13,8 +14,9 @@ const SAVE_EVALUACION = `${BACKEND}/evaluaciones`;
 const GET_EVALUADOS = `${BACKEND}/evaluaciones/alumnos`;
 const FIRMAS = `${BACKEND}/firmas`;
 const CONFIG = `${BACKEND}/config`;
-export const getClubs = async () => {
-  const data = await request(CLUBS);
+export const getClubs = async (incluirInactivos = false) => {
+  const url = incluirInactivos ? `${CLUBS}?incluir_inactivos=1` : CLUBS;
+  const data = await request(url);
   return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
 };
 export const createClub = payload => request(CLUBS, {
@@ -42,6 +44,16 @@ export const getCarreras = async () => {
   if (Array.isArray(data?.rows)) return data.rows;
   return [];
 };
+export const createCarrera = payload => request(CARRERAS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+export const updateCarrera = (id, payload) => request(`${CARRERAS}/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+export const deleteCarrera = id => request(`${CARRERAS}/${id}`, { method: 'DELETE' });
+export const getSemestres = async () => {
+  const data = await request(SEMESTRES);
+  return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+};
+export const createSemestre = payload => request(SEMESTRES, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+export const updateSemestre = (id, payload) => request(`${SEMESTRES}/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+export const deleteSemestre = id => request(`${SEMESTRES}/${id}`, { method: 'DELETE' });
 export const getAsistenciasPorClub = async clubId => {
   const data = await request(`${ASISTENCIAS}?club_id=${clubId}`);
   const payload = data && typeof data === 'object' && !Array.isArray(data) && data.data ? data.data : data;
@@ -216,3 +228,10 @@ export const saveDatosMedicos = (alumnoId, payload) => request(`${BACKEND}/alumn
   },
   body: JSON.stringify(payload)
 });
+
+export const gestionEscolarAccion = payload => request(`${BACKEND}/gestion-escolar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+export const getHistorialClubes = async () => {
+  const data = await request(`${BACKEND}/historial-clubes`);
+  return Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
+};

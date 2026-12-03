@@ -707,6 +707,25 @@
   box-shadow: 0 0 0 3px rgba(8, 10, 76, 0.08), 0 4px 12px rgba(8, 10, 76, 0.05);
 }
 
+.field-input.field-invalid,
+.field-select.field-invalid {
+  border-color: #dc2626 !important;
+  background: #fff5f6 !important;
+}
+
+.field-input.field-invalid:focus,
+.field-select.field-invalid:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+}
+
+.field-error {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #b91c1c;
+  line-height: 1.35;
+}
+
 .select-wrapper {
   position: relative;
 }

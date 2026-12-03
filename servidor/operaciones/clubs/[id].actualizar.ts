@@ -9,6 +9,8 @@ const requestSchema = z.object({
   tipo: z.enum(['CULTURAL', 'DEPORTIVO']).optional(),
   descripcion: z.string().trim().min(1).max(255).optional(),
   cupo_limite: z.coerce.number().int().min(1).max(50).optional(),
+  extemporaneo: z.coerce.boolean().optional(),
+  activo: z.coerce.boolean().optional(),
   id_responsable: z.union([z.coerce.number().int().positive(), z.null(), z.literal('')]).optional()
 }).refine(value => Object.keys(value).length > 0);
 export default defineEventHandler(async event => {

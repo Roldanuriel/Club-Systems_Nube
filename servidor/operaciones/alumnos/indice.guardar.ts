@@ -39,6 +39,12 @@ export default defineEventHandler(async event => {
     statusCode: 403,
     statusMessage: 'No hay periodo activo'
   });
+  const periodoId = Number(periods[0].id);
+  const [clubs] = await db().query<DatabaseRow[]>("SELECT id, cupo_limite, COALESCE(activo, TRUE) AS activo, (SELECT COUNT(*) FROM alumnos a WHERE a.id_club = c.id AND a.periodo_id = ?) AS cupo_ocupado FROM clubs c WHERE c.id = ? LIMIT 1", [periodoId, validatedBody.data.id_club]);
+  const club = clubs[0] as any;
+  if (!club) throw createError({ statusCode: 404, statusMessage: 'Club no encontrado' });
+  if (!club.activo) throw createError({ statusCode: 409, statusMessage: 'El club seleccionado ya no está disponible' });
+  if (Number(club.cupo_ocupado || 0) >= Number(club.cupo_limite || 0)) throw createError({ statusCode: 409, statusMessage: 'El club seleccionado ya no tiene cupo disponible' });
   try {
     const [result] = await db().execute(`INSERT INTO alumnos (nombre, apellidoP, apellidoM, numeroControl, telefono, carrera_id, semestre_id, id_club, periodo_id, estado_periodo, opcion_1, opcion_2, opcion_3)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVO', ?, ?, ?)`, [nombre, apellidoP, apellidoM, validatedBody.data.numeroControl, validatedBody.data.telefono, validatedBody.data.carrera_id, validatedBody.data.semestre_id, validatedBody.data.id_club, periods[0].id, validatedBody.data.opcion_1 || null, validatedBody.data.opcion_2 || null, validatedBody.data.opcion_3 || null]);

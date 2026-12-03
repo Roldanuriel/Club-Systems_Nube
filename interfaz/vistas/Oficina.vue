@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container" lang="es" spellcheck="true">
+  <div class="app-container" :class="{ 'tema-admin': isAdmin || isSuperAdmin }" lang="es" spellcheck="true">
     <!-- Mobile Hamburger Toggle -->
     <button 
       class="sidebar-toggle-mobile" 
@@ -279,6 +279,7 @@
         :fechas="fechas"
         :auditoria="auditoria"
         :carreras="carreras"
+        :semestres="semestres"
         :periodoActivo="periodoActivo"
         :usuario-actual="usuarioActual"
         :can-manage="isSuperAdmin"
@@ -328,8 +329,10 @@ import Evaluaciones from "../componentes/Evaluaciones.vue";
 import Periodos from "../componentes/Periodos.vue";
 import ConfiguracionHorarios from "../componentes/ConfiguracionHorarios.vue";
 import Reinscripciones from "../componentes/Reinscripciones.vue";
+import HistorialClubes from "../componentes/HistorialClubes.vue";
+import ConfiguracionSistema from "../componentes/ConfiguracionSistema.vue";
 import Registros from "../componentes/Registros.vue";
-import { getClubs, getAlumnos, getUsuarios, createClub, updateClub, deleteClub, getMonitoresPorClub, getAllMonitoresWithClubs, getPeriodoActivo } from "../servicios/api";
+import { getClubs, getAlumnos, getUsuarios, createClub, updateClub, deleteClub, getMonitoresPorClub, getAllMonitoresWithClubs, getPeriodoActivo, getCarreras, getSemestres } from "../servicios/api";
 import axios from "axios";
 import api from "../servicios/cliente-http";
 import { BACKEND } from "../servicios/direccion-servidor";
@@ -348,7 +351,9 @@ export default {
     Evaluaciones,
     Periodos,
     ConfiguracionHorarios,
+    ConfiguracionSistema,
     Reinscripciones,
+    HistorialClubes,
     Registros
   },
   emits: ["navigate"],
@@ -373,32 +378,12 @@ export default {
       currentView: "Dashboard",
       toastVisible:false,errorVisible:false,toastTimer:null,errorTimer:null,
       grupoAbierto:"",
-      menuEscolar:[["Administración de usuarios",[["Gestion","Todos los usuarios","people"]]],["Gestión de alumnos",[["AlumnosSR","Carga de alumnos","person-plus"],["AlumnosR","Listado de alumnos","people-fill"],["Clubes","Clubes","grid"]]],["Procesos escolares",[["Listas","Listas","list-check"],["Evaluaciones","Evaluaciones","clipboard-check"],["Reinscripciones","Reinscripciones","arrow-repeat"]]],["Gestión financiera",[["Pagos","Registro de pagos","receipt"],["Adeudos","Adeudos","wallet2"]]],["Control escolar",[["Constancias","Emisión de constancias","file-earmark-check"],["Solicitudes","Solicitudes de constancias","file-earmark-text"]]],["Configuración escolar",[["Periodos","Periodos escolares","calendar3"]]],["Gestión documental",[["CargaFormatos","Carga de formatos","cloud-upload"]]],["Configuración",[["Auditoria","Auditoría","shield-check"],["ConfiguracionHorarios","D\u00EDas y horarios","calendar2-week"],["ConfiguracionDocumental","Configuración documental","sliders"]]]],
+      menuEscolar:[["Administración de usuarios",[["Gestion","Todos los usuarios","people"]]],["Gestión de alumnos",[["AlumnosSR","Carga de alumnos","person-plus"],["AlumnosR","Listado de alumnos","people-fill"],["Clubes","Clubes","grid"]]],["Procesos escolares",[["Listas","Listas","list-check"],["Evaluaciones","Evaluaciones","clipboard-check"],["Reinscripciones","Reinscripciones","arrow-repeat"]]],["Gestión financiera",[["Pagos","Registro de pagos","receipt"],["Adeudos","Adeudos","wallet2"]]],["Control escolar",[["Constancias","Emisión de constancias","file-earmark-check"],["Solicitudes","Solicitudes de constancias","file-earmark-text"],["HistorialClubes","Historial de clubes","clock-history"]]],["Configuración escolar",[["Periodos","Periodos escolares","calendar3"]]],["Gestión documental",[["CargaFormatos","Carga de formatos","cloud-upload"]]],["Configuración",[["Auditoria","Auditoría","shield-check"],["ConfiguracionHorarios","Días y horarios","calendar2-week"],["ConfiguracionDocumental","Configuración documental","file-earmark-text"],["ConfiguracionSistema","Configuración del sistema","sliders"]]]],
       clubs: [],
       clubsCargados: false,
       periodoActivo: null,
-      carreras: [{
-        id: 1,
-        nombre: 'Ingeniería Civil'
-      }, {
-        id: 2,
-        nombre: 'Ingeniería Industrial'
-      }, {
-        id: 3,
-        nombre: 'Ingeniería en Sistemas Computacionales'
-      }, {
-        id: 4,
-        nombre: 'Ingeniería en Gestión Empresarial'
-      }, {
-        id: 5,
-        nombre: 'Licenciatura en Administración'
-      }, {
-        id: 6,
-        nombre: 'Licenciatura en Arquitectura'
-      }, {
-        id: 7,
-        nombre: 'Ingeniería en Mecatrónica'
-      }],
+      carreras: [],
+      semestres: [],
       alumnos: [{
         nombre: "Ana",
         apellidoP: "Torres",
@@ -491,7 +476,7 @@ export default {
       }
     },
     setView(view) {
-      if(['CargaFormatos','ConfiguracionDocumental','ConfiguracionHorarios'].includes(view)&&!this.isSuperAdmin)return;
+      if(['CargaFormatos','ConfiguracionDocumental','ConfiguracionHorarios','ConfiguracionSistema'].includes(view)&&!this.isSuperAdmin)return;
       const grupo=this.menuEscolar.find(g=>g[1].some(i=>i[0]===view));if(grupo)this.grupoAbierto=grupo[0];
       if (view === 'Gestion' && !this.isSuperAdmin) {
         this.showError('Solo el superadministrador puede gestionar usuarios');
@@ -638,6 +623,20 @@ export default {
         this.showError(e.message || 'No se pudo cargar alumnos');
       }
     },
+    async loadCatalogos() {
+      try {
+        const [carreras, semestres] = await Promise.all([getCarreras(), getSemestres()]);
+        this.carreras = Array.isArray(carreras) ? carreras : [];
+        this.semestres = Array.isArray(semestres) ? semestres : [];
+      } catch (e) {
+        this.carreras = this.carreras || [];
+        this.semestres = this.semestres || [];
+      }
+    },
+    onCatalogosActualizados({ carreras, semestres }) {
+      if (Array.isArray(carreras)) this.carreras = carreras;
+      if (Array.isArray(semestres)) this.semestres = semestres;
+    },
     async loadAuditoria() {
       try {
         const response = await api.get('/auditoria?limit=200');
@@ -657,6 +656,7 @@ export default {
           tipo: club.tipo || 'CULTURAL',
           descripcion: club.descripcion ?? null,
           cupo_limite: Number(club.cupo) || 0,
+          extemporaneo: Boolean(club.extemporaneo),
           id_responsable: club.id_responsable ?? null
         };
         const saved = await createClub(payload);
@@ -668,8 +668,11 @@ export default {
           descripcion: savedRow.descripcion,
           cupo: savedRow.cupo_limite,
           ocupados: 0,
+          extemporaneo: Boolean(savedRow.extemporaneo ?? club.extemporaneo),
+          activo: savedRow.activo !== false,
           id_responsable: savedRow.id_responsable,
-          creado_en: savedRow.creado_en
+          creado_en: savedRow.creado_en,
+          monitores: []
         };
         if (!mapped.nombre) {
           await this.loadClubs();
@@ -697,6 +700,7 @@ export default {
           tipo: club.tipo ?? current.tipo,
           descripcion: club.descripcion ?? current.descripcion,
           cupo_limite: club.cupo !== undefined ? Number(club.cupo) : current.cupo,
+          extemporaneo: club.extemporaneo !== undefined ? Boolean(club.extemporaneo) : Boolean(current.extemporaneo),
           id_responsable: club.id_responsable ?? current.id_responsable
         };
         const saved = await updateClub(current.id, payload);
@@ -708,6 +712,8 @@ export default {
           descripcion: savedRow.descripcion,
           cupo: savedRow.cupo_limite,
           ocupados: current.ocupados || 0,
+          extemporaneo: Boolean(savedRow.extemporaneo ?? payload.extemporaneo),
+          activo: savedRow.activo !== false,
           monitores: current.monitores || [],
           id_responsable: savedRow.id_responsable,
           creado_en: savedRow.creado_en

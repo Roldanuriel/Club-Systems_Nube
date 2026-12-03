@@ -135,7 +135,7 @@
                 </div>
                 <div class="col-12 mt-2">
                   <label class="form-label"><strong>Periodo de realización:</strong></label>
-                  <div class="form-control bg-light">{{ periodoActivo ? `${String(periodoActivo.fecha_inicio).slice(0,10)} al ${String(periodoActivo.fecha_fin).slice(0,10)}` : "No hay periodo activo" }}</div>
+                  <div class="form-control bg-light">{{ periodoEtiqueta }}</div>
                 </div>
               </div>
             </div>
@@ -145,16 +145,16 @@
                 <div class="card-body py-2">
                   <h6 class="mb-1">Guía de Valores</h6>
                   <ul class="list-unstyled small mb-0 d-flex justify-content-between flex-wrap">
-                    <li class="me-2"><strong>0:</strong> Insuficiente</li>
-                    <li class="me-2"><strong>1:</strong> Suficiente</li>
-                    <li class="me-2"><strong>2:</strong> Bueno</li>
-                    <li class="me-2"><strong>3:</strong> Notable</li>
-                    <li><strong>4:</strong> Excelente</li>
+                    <li v-for="(nivel, indice) in nivelesEvaluacion" :key="indice" class="me-2"><strong>{{ indice }}:</strong> {{ nivel }}</li>
                   </ul>
                 </div>
               </div>
 
               <h6>Criterios a evaluar</h6>
+              <div class="evaluation-legend" aria-label="Estado de los criterios">
+                <span class="legend-graded"><i aria-hidden="true"></i>Calificada</span>
+                <span class="legend-pending"><i aria-hidden="true"></i>Pendiente</span>
+              </div>
               <div class="table-responsive">
                 <table class="table table-sm table-bordered">
                   <thead class="table-light text-center">
@@ -169,7 +169,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="(criterio, i) in criteriosList" :key="i" :class="{'criterio-contestado': Number.isInteger(evalForm['criterio_' + (i+1)])}">
+                    <tr v-for="(criterio, i) in criteriosList" :key="i" :class="Number.isInteger(evalForm['criterio_' + (i+1)]) ? 'criterio-contestado' : 'criterio-pendiente'">
                       <td class="text-center">{{ i + 1 }}<span v-if="Number.isInteger(evalForm['criterio_' + (i+1)])" class="respuesta-marca" aria-label="Criterio contestado">✓</span></td>
                       <td>{{ criterio }}</td>
                       <td v-for="val in 5" :key="val" class="text-center">
@@ -220,11 +220,12 @@ import { revisarAsistencia } from '../servicios/acreditacion.js';
 import api from '../servicios/cliente-http';
 import { fechasListas, fechaConMes as fechaConMesTexto, fechaCortaConMes as fechaCortaConMesTexto } from '../servicios/calendario-listas';
 import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
+import { periodoMeses } from '../servicios/periodos';
 import axios from "axios";
 import { getPeriodoActivo, getAsistenciasPorClub, actualizarAsistencia, getAlumnos, saveEvaluacion, getEvaluatedStudents, getClubs } from "../servicios/api";
 import { BACKEND } from "../servicios/direccion-servidor";
 import { authService } from "../servicios/autenticacion";
-import { calculateEvaluation, evaluationCriteria } from '../servicios/reglas-evaluacion.js';
+import { calculateEvaluation, evaluationCriteria, performanceNames } from '../servicios/reglas-evaluacion.js';
 export default {
   name: "Monitor",
   data() {
@@ -257,6 +258,7 @@ export default {
       evaluados: [],
       periodoActivo: null,
       criteriosList: evaluationCriteria,
+      nivelesEvaluacion: [...performanceNames],
       pesosEvaluacion:null,
       evalForm: {
         nombre_estudiante: '',
@@ -276,6 +278,10 @@ export default {
     };
   },
   computed: {
+    periodoEtiqueta() {
+      const meses = periodoMeses(this.periodoActivo?.fecha_inicio, this.periodoActivo?.fecha_fin);
+      return meses || this.periodoActivo?.nombre || 'No hay periodo activo';
+    },
     evaluationSummary() { return calculateEvaluation(Array.from({ length: 7 }, (_, index) => this.evalForm[`criterio_${index + 1}`]),this.pesosEvaluacion); },
     alumnosClub() {
       return (this.alumnosData || []).map(a => {
@@ -566,7 +572,7 @@ export default {
   async mounted() {
     this.periodoActivo = (await getPeriodoActivo()).data;
     const cfg=(await api.get('/config',{params:{clave:'evaluacion_config_'+this.periodoActivo?.id}})).data.data;
-    if(cfg?.valor){const e=JSON.parse(cfg.valor);this.criteriosList=e.preguntas;this.pesosEvaluacion=e.pesos;}
+    if(cfg?.valor){const e=JSON.parse(cfg.valor);this.criteriosList=Array.isArray(e.preguntas)&&e.preguntas.length===7?e.preguntas:this.criteriosList;this.pesosEvaluacion=e.pesos;if(Array.isArray(e.niveles)&&e.niveles.length===5)this.nivelesEvaluacion=e.niveles;}
     await this.cargarCalendario();
     await this.cargarUsuarioActual();
     await this.loadAsistencias();
@@ -593,7 +599,13 @@ export default {
 </style>
 
 <style scoped>
-.criterio-contestado > td {background:#e8f5eb !important;--bs-table-bg:#e8f5eb;--bs-table-accent-bg:transparent;transition:background-color .2s;}
+.criterio-contestado > td {background:#edf7ef !important;--bs-table-bg:#edf7ef;--bs-table-accent-bg:transparent;transition:background-color .2s;}
+.criterio-pendiente > td {background:#fdf2f2 !important;--bs-table-bg:#fdf2f2;--bs-table-accent-bg:transparent;transition:background-color .2s;}
 .respuesta-marca{display:block;color:#287542;font-weight:700;font-size:.85rem;}
-@media(prefers-reduced-motion:reduce){.criterio-contestado > td{transition:none;}}
+.evaluation-legend{display:flex;gap:14px;align-items:center;margin:0 0 8px;font-size:.72rem;color:#5a687a;}
+.evaluation-legend span{display:inline-flex;align-items:center;gap:5px;}
+.evaluation-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.evaluation-legend .legend-graded i{background:#9fd3aa;}
+.evaluation-legend .legend-pending i{background:#e7a6a6;}
+@media(prefers-reduced-motion:reduce){.criterio-contestado > td,.criterio-pendiente > td{transition:none;}}
 </style>

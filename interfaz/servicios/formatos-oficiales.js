@@ -1,6 +1,7 @@
 import { evaluationInteger } from './reglas-evaluacion.js';
 import { evaluationCriteria, performanceNames } from './reglas-evaluacion.js';
 import { nombreCompleto } from './nombres.js';
+import { periodoMeses } from './periodos.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const date = value => String(value || '').slice(0, 10).split('-').reverse().join('/');
@@ -17,7 +18,7 @@ export function renderOfficialFormat(code, data, details, studentId) {
   let body;
   if (code === '003-03') {
     body = `<h2>Resultados de Actividades Culturales y/o Deportivas</h2><p>Actividad: <b>${escape(data.club.nombre)}</b></p>
-    <p>Periodo: ${escape(data.periodo.nombre)} (${date(data.periodo.fecha_inicio)} al ${date(data.periodo.fecha_fin)})</p>
+    <p>Periodo: ${escape(periodoMeses(data.periodo?.fecha_inicio, data.periodo?.fecha_fin) || data.periodo?.nombre || '')}</p>
     <table><thead><tr><th>No.</th><th>Nombre</th><th>No. control</th><th>Carrera</th><th>Sem.</th><th>Resultado</th><th>Firma de enterado</th></tr></thead><tbody>
     ${data.alumnos.map((student, index) => `<tr><td>${index + 1}</td><td>${escape(fullName(student))}</td><td>${escape(student.numeroControl)}</td><td>${escape(student.carrera_clave || student.carrera)}</td><td>${escape(student.semestre)}</td><td>${resultForStudent(student)}</td><td class="signature"></td></tr>`).join('')}</tbody></table>
     <p>Lugar y fecha: ${escape(details.lugar)}, ${date(details.fecha)}</p>
@@ -27,7 +28,7 @@ export function renderOfficialFormat(code, data, details, studentId) {
     if (!student?.evaluacion_id) throw new Error('El monitor debe guardar la evaluación antes de imprimirla.');
     body = `<h2>Evaluación de Actividades Culturales y/o Deportivas</h2>
       <p>Nombre del estudiante: <b>${escape(fullName(student))}</b></p><p>Actividad Cultural y/o Deportiva: ${escape(data.club.nombre)}</p>
-      <p>Periodo de realización: ${date(data.periodo.fecha_inicio)} al ${date(data.periodo.fecha_fin)}</p>
+      <p>Periodo de realización: ${escape(periodoMeses(data.periodo?.fecha_inicio, data.periodo?.fecha_fin) || data.periodo?.nombre || '')}</p>
       <table><thead><tr><th>No.</th><th>Criterios a evaluar</th>${performanceNames.map(name => `<th>${name}</th>`).join('')}</tr></thead><tbody>
       ${(data.evaluacion_config?.preguntas || evaluationCriteria).map((criterion, index) => `<tr><td>${index + 1}</td><td>${escape(criterion)}</td>${performanceNames.map((_, level) => `<td class="mark">${Number(student['criterio_' + (index + 1)]) === level ? 'X' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="observations">Observaciones: ${escape(student.observaciones)}</p>

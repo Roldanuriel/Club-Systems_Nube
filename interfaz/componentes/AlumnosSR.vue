@@ -4,7 +4,7 @@
 
     <div class="toolbar">
       <div class="toolbar-left">
-        <AgregarAlumno :clubs="clubs" :carreras="carreras" :disabled="loading"
+        <AgregarAlumno :clubs="clubs" :carreras="carreras" :semestres="semestres" :disabled="loading"
           @add-alumno="(alumno, usuario) => $emit('add-alumno', alumno, usuario)"
           @request-reload-alumnos="$emit('request-reload-alumnos')" />
         <button class="btn-import" @click="triggerCSV" :disabled="loading">
@@ -173,6 +173,10 @@ export default {
       default: () => []
     },
     carreras: {
+      type: Array,
+      default: () => []
+    },
+    semestres: {
       type: Array,
       default: () => []
     },

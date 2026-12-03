@@ -46,7 +46,7 @@ export default defineEventHandler(async event => {
   const value = validatedBody.data;
   if (isTemplate && template) {
     value.tipo = 'OTRO';
-    value.concepto = template.prefix + (String(rawMetadata.nombre || '').trim() || String(file.filename)).slice(0, 210);
+    value.concepto = template.prefix + template.name;
     value.alumno_id = null;
     value.club_id = null;
     value.periodo_id = null;
@@ -71,6 +71,22 @@ export default defineEventHandler(async event => {
     insertId: number;
   }).insertId);
   if (isTemplate && template) await connection.execute('INSERT INTO app_config (clave, valor) VALUES (?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', [template.key, String(insertedId)]);
+  // Las preguntas de la evaluación se toman de la tabla del formato cargado.
+  if (isTemplate && template?.code === '003-04' && format.evaluation?.preguntas?.length === 7) {
+    const { preguntas, niveles } = format.evaluation;
+    const nivelesValidos = Array.isArray(niveles) && niveles.length === 5 ? niveles : null;
+    const [periods] = await connection.execute<any[]>("SELECT id FROM periodos WHERE estado='ACTIVO'");
+    for (const period of periods) {
+      const key = `evaluacion_config_${period.id}`;
+      const [existing] = await connection.execute<any[]>('SELECT valor FROM app_config WHERE clave=?', [key]);
+      let pesos = Array(7).fill(100 / 7);
+      try {
+        const previous = existing[0]?.valor ? JSON.parse(String(existing[0].valor)) : null;
+        if (Array.isArray(previous?.pesos) && previous.pesos.length === 7) pesos = previous.pesos;
+      } catch { /* Se conservan los porcentajes iguales si la configuración anterior no es válida. */ }
+      await connection.execute('INSERT INTO app_config (clave, valor) VALUES (?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', [key, JSON.stringify({ preguntas, pesos, ...(nivelesValidos ? { niveles: nivelesValidos } : {}) })]);
+    }
+  }
   return insertedId;
   }); } catch (error) { await unlink(join(directory, filename)).catch(() => {}); throw error; }
   await audit(currentUser.id, 'DOCUMENTO_REGISTRADO', `${folio}, tipo ${value.tipo}`);

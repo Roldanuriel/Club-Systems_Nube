@@ -1,4 +1,5 @@
 import { evaluationInteger } from './reglas-evaluacion.js';
+import { periodoMeses } from './periodos.js';
 import JSZip from 'jszip';
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const nodes = (node, name) => Array.from(node.getElementsByTagNameNS(W, name));
@@ -26,8 +27,8 @@ export async function completarEvaluacionWord(original, data, student, xml = { D
   function field(pattern,value) { const p=paragraphs.find(p=>pattern.test(text(p).replace(/\s+/g,' ').trim()));if(!p)throw Error('El Word no corresponde al formato de evaluación de desempeño esperado.'); fill(p,value,doc); }
   field(/^Nombre del estudiante/i,'Nombre del estudiante: '+[student.apellidoP,student.apellidoM,student.nombre].filter(Boolean).join(' '));
   field(/^Actividad Cultural/i,'Actividad Cultural y/o Deportiva: '+data.club.nombre);
-  const date=v=>String(v||'').slice(0,10).split('-').reverse().join('/');
-  field(/^Periodo de realizaci/i,'Periodo de realización: '+date(data.periodo.fecha_inicio)+' al '+date(data.periodo.fecha_fin));
+  const periodo = periodoMeses(data.periodo?.fecha_inicio, data.periodo?.fecha_fin) || data.periodo?.nombre || '';
+  field(/^Periodo de realizaci/i,'Periodo de realización: '+periodo);
   const table=nodes(doc,'tbl').find(t=>text(t).includes('Criterios a evaluar'));if(!table)throw Error('No se encontró la tabla de criterios.');
   for(let i=0;i<7;i++){const row=nodes(table,'tr').find(r=>{const cells=Array.from(r.childNodes).filter(n=>n.localName==='tc');return cells.length===7 && text(cells[0]).trim()===String(i+1)});if(!row)throw Error('La tabla debe contener los siete criterios y cinco niveles.');const cells=Array.from(row.childNodes).filter(n=>n.localName==='tc');if(data.evaluacion_config?.preguntas?.[i])fill(cells[1],data.evaluacion_config.preguntas[i],doc);for(let j=0;j<5;j++)fill(cells[j+2],Number(scores[i])===j?'X':'',doc);}
   field(/^Observaciones\s*:/i,'Observaciones: '+(student.observaciones||''));
