@@ -6,6 +6,10 @@ export default defineEventHandler(async event => {
   const query = getQuery(event);
   const conditions = ["d.estado = 'ACTIVO'"];
   const params: Array<string | number> = [];
+  if (query.id) {
+    conditions.push('d.id = ?');
+    params.push(String(query.id));
+  }
   if (query.tipo) {
     conditions.push('d.tipo = ?');
     params.push(String(query.tipo));

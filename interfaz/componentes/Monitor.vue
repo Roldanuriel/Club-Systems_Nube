@@ -105,6 +105,10 @@
       </div>
       </div>
 
+      <section v-if="alumnosClub.length" class="evaluaciones-descarga mt-3 p-3 rounded-4 border bg-light">
+        <div><h6 class="mb-1">Evaluaciones para Extraescolares</h6><p class="mb-0 text-muted small">Descarga las evaluaciones guardadas en un solo PDF. Enviarlo por correo a extraescolares. Las evaluaciones pendientes no se incluyen.</p></div>
+        <button type="button" class="btn btn-primary mt-3" :disabled="descargandoEvaluacion || !alumnosClub.some(a => isEvaluated(a))" @click="descargarTodasEvaluaciones"><i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>{{ descargandoEvaluacion ? 'Preparando PDF…' : 'Descargar todos los PDF' }}</button>
+      </section>
       <!-- BOTÓN GUARDAR CAMBIOS (OPCIONAL) -->
       <div class="d-flex justify-content-end mt-3" v-if="alumnosClub.length">
         <button class="btn btn-outline-primary" @click="guardarCambios">
@@ -215,7 +219,7 @@
 </template>
 
 <script>
-import { descargarEvaluacionAlumno } from '../servicios/descargar-evaluacion';
+import { descargarEvaluacionAlumno, descargarEvaluacionesClub } from '../servicios/descargar-evaluacion';
 import { revisarAsistencia } from '../servicios/acreditacion.js';
 import api from '../servicios/cliente-http';
 import { fechasListas, fechaConMes as fechaConMesTexto, fechaCortaConMes as fechaCortaConMesTexto } from '../servicios/calendario-listas';
@@ -296,6 +300,13 @@ export default {
     }
   },
   methods: {
+    async descargarTodasEvaluaciones() {
+      if(this.descargandoEvaluacion)return;
+      this.descargandoEvaluacion=true;
+      try { await descargarEvaluacionesClub(this.usuarioActual.club_asignado); }
+      catch(error){this.mostrarMensaje(error.message || 'No se pudieron descargar las evaluaciones','alert-danger');}
+      finally{this.descargandoEvaluacion=false;}
+    },
     async descargarWord(alumno) {
       if(this.descargandoEvaluacion)return;
       this.descargandoEvaluacion=true;
@@ -520,7 +531,15 @@ export default {
         this.mostrarMensaje('Error al actualizar asistencia', 'alert-danger');
       }
     },
-    openEvalModal(alumno) {
+    async openEvalModal(alumno) {
+      try {
+        const {data}=await api.get('/config',{params:{clave:'evaluacion_config_'+this.periodoActivo?.id}});
+        const config=data.data?.valor?JSON.parse(data.data.valor):null;
+        if(!config?.preguntas || config.preguntas.length!==7)throw Error('Carga primero el formato de evaluación con sus siete criterios.');
+        this.criteriosList=config.preguntas;
+        this.pesosEvaluacion=config.pesos;
+        if(config.niveles?.length===5)this.nivelesEvaluacion=config.niveles;
+      }catch(error){this.mostrarMensaje(error.response?.data?.statusMessage || error.message || 'No se pudieron cargar las preguntas del formato','alert-danger');return;}
       this.currentStudent = alumno;
       const clubName = alumno.club || this.alumnosData[0]?.club || this.usuarioActual.club_nombre || 'Sin Club';
       this.evalForm = {

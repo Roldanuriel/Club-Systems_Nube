@@ -439,6 +439,8 @@ export default {
     };
   },
   computed: {
+    clubsVisibles() { return this.clubsConOcupados.filter(c=>!c.extemporaneo && c.activo!==false); },
+    clubsExtemporaneos() { return this.clubsConOcupados.filter(c=>c.extemporaneo && c.activo!==false); },
     erroresCampo(){const c=this.localClub;return {nombre:!String(c.nombre||'').trim(),tipo:!['CULTURAL','DEPORTIVO'].includes(c.tipo),descripcion:!String(c.descripcion||'').trim(),cupo:!Number.isInteger(Number(c.cupo))||Number(c.cupo)<1||Number(c.cupo)>50};},
     alumnosVersion() {
       return (this.alumnos || []).map(alumno => `${alumno.id}:${alumno.clubId ?? alumno.club_id ?? ''}`).join('|');

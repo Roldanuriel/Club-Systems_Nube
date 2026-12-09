@@ -2,6 +2,8 @@ import { rutasServidor } from './configuracion/rutas-servidor'
 import { lstat, readlink } from 'node:fs/promises'
 
 export default defineNuxtConfig({
+  ssr: false,
+  devServer: { host: '127.0.0.1' },
   srcDir: 'interfaz/',
   serverDir: 'servidor/',
   dir: { pages: 'paginas', middleware: 'intermediarios', plugins: 'complementos', assets: 'recursos', public: 'publico', shared: 'compartido', layouts: 'disenos', modules: 'modulos' },
@@ -14,7 +16,7 @@ export default defineNuxtConfig({
     '~/recursos/estilos/principal.css'
   ],
   runtimeConfig: {
-    databaseHost: process.env.PG_HOST || '127.0.0.1',
+    databaseHost: '127.0.0.1',
     databasePort: Number(process.env.PG_PORT || 5432),
     databaseUser: process.env.PG_USER || 'postgres',
     databasePassword: process.env.PG_PASSWORD || '',

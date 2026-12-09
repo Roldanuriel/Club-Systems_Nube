@@ -17,7 +17,7 @@
               <p class="asistente-header-subtitle">Sistema de Gestión de Clubes Estudiantiles</p>
             </div>
           </div>
-          <button type="button" class="btn-close" aria-label="Cerrar" @click="cerrar">×</button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="cerrar"></button>
 
           <div class="asistente-step-navigation" aria-label="Progreso del registro">
             <div class="asistente-step-track">
@@ -250,7 +250,7 @@ export default {
       if (!this.loading) this.showAddModal = false;
     },
     soloTexto(campo) {
-      this.form[campo] = (this.form[campo] || '').replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '').replace(/\s+/g, ' ').trimStart().split(' ').map(p => p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : '').join(' ').trimEnd();
+      this.form[campo] = (this.form[campo] || '').replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '').replace(/\s+/g, ' ').trimStart().split(' ').map(p => p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : '').join(' ');
       if (this.error === 'Este campo es solo numérico') this.error = '';
     },
     alertaNumerica(campo) {

@@ -7,8 +7,8 @@
       </div>
     </div>
 
-    <p v-if="mensaje" class="alert alert-info" role="status">{{ mensaje }}</p>
-    <p v-if="error" class="alert alert-danger" role="alert">{{ error }}</p>
+    <AvisoGuardado :mensaje="mensaje" @cerrar="mensaje=''" />
+    <AvisoGuardado :mensaje="error" :fallo="true" @cerrar="error=''" />
 
     <div class="row g-4">
       <div class="col-lg-7">
@@ -96,9 +96,10 @@
 </template>
 
 <script>
+import AvisoGuardado from './AvisoGuardado.vue';
 import { createCarrera, createSemestre, deleteCarrera, deleteSemestre, getCarreras, getSemestres, updateCarrera, updateSemestre } from '../servicios/api';
 
-export default {
+export default { components: { AvisoGuardado },
   name: 'ConfiguracionSistema',
   props: {
     carreras: { type: Array, default: () => [] },

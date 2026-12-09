@@ -43,6 +43,8 @@ export default defineEventHandler(async event => {
   const template = chooseTemplate(format.code, rawMetadata.destino);
   if (isTemplate && !template) throw createError({ statusCode: 422,
     statusMessage: 'Puedes conservar el nombre original. Elige dónde usar este archivo: Registro de participantes (003-01), Resultados y firmas (003-03), Evaluación (003-04) o Constancia (003-05). No se cambió el formato vigente.' });
+  if(isTemplate && template?.code==='003-04' && format.evaluation?.preguntas?.length!==7)
+    throw createError({statusCode:422,statusMessage:'El formato de evaluación debe ser .docx y contener una tabla con siete criterios. No se cambió el formato vigente.'});
   const value = validatedBody.data;
   if (isTemplate && template) {
     value.tipo = 'OTRO';

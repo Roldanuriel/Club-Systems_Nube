@@ -50,7 +50,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h5>Modificar alumno</h5>
-          <button class="btn-close" @click="showEditModal = false">×</button>
+          <button class="btn-close" @click="showEditModal = false" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
           <div v-if="errorEdit" class="edit-error" role="alert">{{ errorEdit }}</div>
@@ -90,7 +90,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h5>Confirmar eliminación</h5>
-          <button class="btn-close" @click="showDeleteModal = false">×</button>
+          <button class="btn-close" @click="showDeleteModal = false" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
           <p>¿Seguro que desea eliminar este alumno?</p>
@@ -195,7 +195,7 @@ export default {
     },
     normalizarTexto(valor) {
       const limpio = (valor || '').replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '').replace(/\s+/g, ' ').trimStart();
-      return limpio.split(' ').map(p => p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : '').join(' ').trimEnd();
+      return limpio.split(' ').map(p => p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : '').join(' ');
     },
     soloTextoEdit(campo) {
       this.editForm[campo] = this.normalizarTexto(this.editForm[campo]);

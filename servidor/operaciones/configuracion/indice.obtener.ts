@@ -1,3 +1,4 @@
+import { preguntasFormatoVigente } from '../../utilidades/preguntas-formato';
 import type { DatabaseRow } from '../../tipos/base-de-datos';
 import { requireUser } from '../../utilidades/autenticacion';
 import { db } from '../../utilidades/conexion';
@@ -17,6 +18,11 @@ export default defineEventHandler(async event => {
   }
   const sql = key ? 'SELECT clave, valor, actualizado_en FROM app_config WHERE clave = ? LIMIT 1' : 'SELECT clave, valor, actualizado_en FROM app_config ORDER BY clave';
   const [databaseRows] = await db().execute<DatabaseRow[]>(sql, key ? [key] : []);
+  if (/^evaluacion_config_\d+$/.test(key)) {
+    const previous=databaseRows[0]?.valor ? JSON.parse(String(databaseRows[0].valor)) : null;
+    const config=await preguntasFormatoVigente(previous);
+    return {status:'success',data:config?{clave:key,valor:JSON.stringify(config)}:null};
+  }
   return {
     status: 'success',
     data: key ? databaseRows[0] || null : databaseRows

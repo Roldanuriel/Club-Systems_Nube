@@ -7,7 +7,7 @@
    </div>
    <button v-if="manage" type="button" class="btn btn-primary" @click="abrir">Configurar días y horarios</button>
   </div>
-  <p v-if="mensaje" class="alert" :class="fallo?'alert-danger':'alert-success'" role="status">{{ mensaje }}</p>
+  <AvisoGuardado :mensaje="mensaje" :fallo="fallo" @cerrar="mensaje=''" />
 
   <div class="horarios-resumen">
    <div class="resumen-item"><small>Periodo</small><strong>{{ periodoActual?.nombre || 'Sin periodo activo' }}</strong></div>
@@ -160,12 +160,13 @@
  </section>
 </template>
 <script>
+import AvisoGuardado from './AvisoGuardado.vue';
 import api from '../servicios/cliente-http';
 import { fechasListas, tiposEvento } from '../servicios/calendario-listas';
 import AsistenteRegistro from './AsistenteRegistro.vue';
 
 export default {
- components: { AsistenteRegistro },
+ components: { AvisoGuardado, AsistenteRegistro },
  props: {
   manage: { type: Boolean, default: false },
   clubs: { type: Array, default: () => [] },

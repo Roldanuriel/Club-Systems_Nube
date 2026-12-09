@@ -31,22 +31,8 @@ function loadDatabaseConfiguration() {
     }
   }
 
-  const configuredUrl = process.env.CLUB_SYSTEMS_SERVER_URL;
-  const accessFile = process.env.CLUB_SYSTEMS_SERVER_URL_FILE;
-  if (configuredUrl && accessFile) {
-    throw new Error('Configura CLUB_SYSTEMS_SERVER_URL o CLUB_SYSTEMS_SERVER_URL_FILE, no ambos.');
-  }
-  if (configuredUrl) {
-    return validateServerUrl(configuredUrl);
-  }
-  if (accessFile) {
-    const contents = readFileSync(accessFile, 'utf8');
-    const match = contents.match(/^\s*Acceso desde celulares y otras computadoras:\s*(https?:\/\/\S+)/im);
-    if (!match) {
-      throw new Error(`No se encontró la dirección de Club Systems en ${accessFile}.`);
-    }
-    return validateServerUrl(match[1]);
-  }
+  process.env.PG_HOST='127.0.0.1';
+  process.env.NUXT_DATABASE_HOST='127.0.0.1';
   return null;
 }
 
@@ -204,7 +190,7 @@ function createMainWindow(address) {
       event.preventDefault();
     }
   });
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Red local',submenu:[{label:'Estado de sincronización',click:()=>dialog.showMessageBox(mainWindow,{type:syncStatus.state==='conflict'?'warning':'info',message:syncStatus.message,detail:syncStatus.at||'Este equipo no tiene sincronización activa.'})},{label:'Volver a buscar servidor',enabled:networkConfig?.role==='client',click:async()=>{const choice=await dialog.showMessageBox(mainWindow,{type:'question',message:'Se cerrará la sesión actual. Guarda los cambios antes de reconectar.',buttons:['Cancelar','Reconectar'],cancelId:0});if(choice.response===1){app.relaunch();app.exit(0);}}}]}]));
+  Menu.setApplicationMenu(null);
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('closed', () => { mainWindow = null; });
   return mainWindow.loadURL(address);
@@ -238,30 +224,13 @@ async function selectDiscoveredServer() {
   }
 }
 async function startApplication() {
-  networkConfig=readNetworkConfig();
-  const configuredAddress=loadDatabaseConfiguration();
-  if(process.argv.includes('--vincular-red')){await configure(app,dialog);app.quit();return;}
-  let address=networkConfig ? null : configuredAddress;
-  if(networkConfig?.role==='client') {
-    address=await selectDiscoveredServer();
-    if(!address){app.quit();return;}
-  }
-  const remote=Boolean(address);
-  if(!address) {
-    bindAddress=networkConfig?.role==='server' ? privateAddress() : '127.0.0.1';
-    const port=networkConfig?.role==='server' ? 3001 : await reservePort();
-    backendProcess=app.isPackaged ? startProductionServer(port) : startDevelopmentServer(port);
-    address='http://'+bindAddress+':'+port;
-    await waitForServer(address,backendProcess);
-    if(networkConfig?.role==='server' && networkConfig.syncKey){
-      syncPool=poolFor(app);
-      const settings=(await syncPool.query('SELECT node,seed FROM club_sync.settings')).rows[0];
-      if(settings.node!==networkConfig.node||settings.seed!==networkConfig.seed)throw Error('La base no corresponde a este servidor vinculado');
-      stopSync=startSync({pool:syncPool,config:networkConfig,address:bindAddress,uploads:app.isPackaged?join(process.resourcesPath,'.output','.data','uploads'):join(app.getAppPath(),'.data','uploads'),onStatus:status=>{syncStatus=status;}});
-    }
-    if(networkConfig?.role==='server'&&bindAddress!=='127.0.0.1')stopAdvertising=advertise({key:networkConfig.key,id:networkConfig.id,name:hostname(),port,address:bindAddress},error=>console.error('Descubrimiento:',error.message));
-  }
-  await waitForServer(address,remote?null:backendProcess);
+  loadDatabaseConfiguration();
+  networkConfig=null;
+  bindAddress='127.0.0.1';
+  const port=await reservePort();
+  backendProcess=app.isPackaged ? startProductionServer(port) : startDevelopmentServer(port);
+  const address='http://127.0.0.1:'+port;
+  await waitForServer(address,backendProcess);
   await createMainWindow(address);
 }
 

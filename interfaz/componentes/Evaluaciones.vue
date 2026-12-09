@@ -72,7 +72,7 @@
             {{ collapsedClubs[club.id] ? 'Expandir' : 'Colapsar' }}
           </button>
           <button class="btn btn-sm btn-light" @click="abrirVistaPreviaClub(club.nombre)">
-            Registro de Participantes (PDF)
+            Resultados y firmas (PDF)
           </button>
         </div>
       </div>
@@ -127,119 +127,21 @@
 
     <!-- Modal / Vista Previa -->
     <div v-if="previewData" class="print-preview">
-      <div class="preview-documento">
-        <div class="page" id="constancia">
-          <table class="header-table">
-            <tbody>
-              <tr>
-                <td class="logo-cell" rowspan="3">
-                  <img src="../imagenes/Logo.jpg" alt="Logo" style="max-width: 80px; height: auto" />
-                </td>
-                <td class="title-cell">
-                  Formato para el Registro de Participantes de<br />
-                  Actividades Culturales y/o Deportivas
-                </td>
-                <td class="meta-cell">
-                  <span><strong>Código:</strong> TecNM-VI-PO-003-01</span>
-                </td>
-              </tr>
-              <tr>
-                <td class="title-cell" style="font-size:9pt; font-weight:normal;">
-                  Referencia a la Norma ISO 9001:2015: 8.1, 8.2.1, 8.2.2
-                </td>
-                <td class="meta-cell">
-                  <span><strong>Revisión:</strong> 0</span>
-                </td>
-              </tr>
-              <tr>
-                <td></td>
-                <td class="meta-cell">
-                  <span><strong>Página</strong> 1 <strong>de</strong> 1</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="datos">
-            INSTITUTO TECNOLÓGICO DE TLAXIACO<br />
-            Subdirección de Planeación y Vinculación<br />
-            Departamento de Actividades Extraescolares<br />
-            Oficina de Promoción {{ toUpper(previewData.tipoActividad) }}
-          </div>
-
-          <div class="actividad-line">
-            <strong>Actividad:</strong> {{ toUpper(previewData.club) }}
-          </div>
-
-          <table class="participantes">
-            <thead>
-              <tr>
-                <th>NO.</th>
-                <th>NOMBRE</th>
-                <th>CONTROL</th>
-                <th>ESP.</th>
-                <th>SEM</th>
-                <th>OBSERVACIONES</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(alumno, i) in previewData.alumnos" :key="i">
-                <td>{{ i + 1 }}</td>
-                <td style="text-align: left;">{{ toUpper(alumno.nombreFull) }}</td>
-                <td>{{ alumno.control }}</td>
-                <td>{{ getCarreraAbreviada(alumno.carrera) }}</td>
-                <td>{{ alumno.semestre }}</td>
-                <td style="font-size: 8pt;">{{ alumno.observaciones || '' }}</td>
-              </tr>
-              <tr v-for="n in Math.max(0, 16 - (previewData.alumnos ? previewData.alumnos.length : 0))" :key="'empty-' + n">
-                <td></td><td></td><td></td><td></td><td></td><td></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <p style="margin-bottom:8px; text-align: right;">
-            Tlaxiaco, Oaxaca a {{ fechaHoy.dia }} de {{ fechaHoy.mes }} de {{ fechaHoy.anio }}
-          </p>
-
-          <div class="firmas">
-            <div class="firma-bloque">
-              <div class="firma-linea"></div>
-              <strong>{{ getNombreJefe('jefe_promocion') }}</strong><br />
-              Promotor Cultural<br />o Deportivo.
-            </div>
-            <div class="firma-bloque">
-              <div class="firma-linea"></div>
-              <strong>{{ getNombreJefe('jefe_promocion') }}</strong><br />
-              Jefe de Oficina de Promoción<br />Cultural o Deportivo.
-            </div>
-            <div class="firma-bloque">
-              <div class="firma-linea"></div>
-              <strong>{{ getNombreJefe('jefe_actividades') }}</strong><br />
-              Jefe de Departamento<br />Actividades Extraescolares
-            </div>
-          </div>
-
-          <div class="footer-doc">
-            <span>TecNM-VI-PO-003-01</span>
-            <span>Rev. 0</span>
-          </div>
-        </div>
-      </div>
-
+      <div class="preview-documento"><p v-if="generandoResultados" class="alert alert-info">Preparando el formato de resultados…</p><p v-if="errorResultados" class="alert alert-danger" role="alert">{{ errorResultados }}</p><iframe v-if="resultadoUrl" :src="resultadoUrl" title="Resultados y firmas" style="width:100%;height:85vh;border:0"></iframe></div>
       <div class="acciones-preview p-3">
         <h5 class="mb-3">Opciones de Documento</h5>
         <div class="mb-3">
-          <label class="form-label small fw-bold">Jefe de Actividades</label>
+          <label class="form-label small fw-bold">Jefa de Departamento de Actividades Extraescolares</label>
           <input v-model="jefesSeleccionados.jefe_actividades_nombre" class="form-control form-control-sm" @change="guardarPreferenciaManual('jefe_actividades')"/>
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-bold">Jefe de Promoción</label>
+          <label class="form-label small fw-bold">{{ tituloPromocion }}</label>
           <input v-model="jefesSeleccionados.jefe_promocion_nombre" class="form-control form-control-sm" @change="guardarPreferenciaManual('jefe_promocion')"/>
         </div>
         
         <div class="botones-acciones mt-4">
-          <button class="btn btn-secondary w-100 mb-2" @click="previewData = null">Cerrar</button>
-          <button class="btn btn-primary w-100" @click="generarPDF">Descargar PDF</button>
+          <button class="btn btn-secondary w-100 mb-2" @click="cerrarResultados" :disabled="generandoResultados">Cerrar</button>
+          <button class="btn btn-primary w-100" @click="generarPDF" :disabled="generandoResultados">Descargar PDF</button>
         </div>
       </div>
     </div>
@@ -247,6 +149,8 @@
 </template>
 
 <script>
+import { generarResultadosPdf } from '../servicios/resultados-pdf';
+import { cargoPromocion } from '../servicios/resultados-word';
 import { descargarEvaluacionAlumno } from '../servicios/descargar-evaluacion';
 import { revisarAsistencia } from '../servicios/acreditacion.js';
 import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
@@ -264,19 +168,20 @@ export default {
       vista: "evaluaciones",
       searchSuggestions: [],
       selectedStudent: null,
-      previewData: null,
+      previewData: null, resultadoUrl:'', resultadoBlob:null, generandoResultados:false, errorResultados:'',
       periodoActivo: null,
       alumnosPorClub: {},
       evaluadosPorClub: {},
       collapsedClubs: {},
       jefesSeleccionados: {
-        jefe_promocion_nombre: "ARIADNA MONSERRAT LOPEZ",
-        jefe_actividades_nombre: "URIEL ARCADIO AVILA"
+        jefe_promocion_nombre: "",
+        jefe_actividades_nombre: ""
       },
       refreshInterval: null
     };
   },
   computed: {
+    tituloPromocion(){try{return cargoPromocion(this.previewData?.tipoActividad);}catch{return 'Jefe de Oficina de Promoción';}},
     puedeGestionarFormatos() {
       const rol = String(this.usuarioActual?.rol || this.usuarioActual?.tipo || '').toUpperCase();
       return rol === 'SUPERADMIN';
@@ -419,66 +324,21 @@ export default {
       this.abrirVistaPrevia([alumno], alumno.club);
     },
     abrirVistaPreviaClub(clubName) {
-      const list = this.filteredAlumnos(clubName);
-      this.abrirVistaPrevia(list, clubName);
+      this.abrirVistaPrevia(null, clubName);
     },
-    abrirVistaPrevia(listaAlumnos, clubName) {
-      const club = this.clubs.find(c => c.nombre === clubName);
-      this.previewData = {
-        club: clubName,
-        tipoActividad: (club?.tipo || 'CULTURAL').toLowerCase(),
-        alumnos: listaAlumnos.map(a => {
-          const evalData = this.findEvaluation(a);
-          let obs = "";
-          if (!this.isAcreditado(a)) {
-            obs = "NO ACREDITADO";
-            if (evalData?.observaciones) obs += ": " + evalData.observaciones;
-          } else {
-            obs = evalData?.observaciones || (evalData ? this.getDesempenoText(evalData.nivel_desempeno) : "ACREDITADO");
-          }
-          return {
-            nombreFull: nombreCompletoTexto(a),
-            control: a.control || a.numeroControl || '',
-            carrera: a.carrera,
-            semestre: a.semestre || a.semestre_id || '',
-            observaciones: obs
-          };
-        })
-      };
+    async abrirVistaPrevia(listaAlumnos, clubName) {
+      const club=this.clubs.find(c=>c.nombre===clubName);if(!club)return;
+      this.cerrarResultados();this.previewData={club:clubName,clubId:club.id,tipoActividad:club.tipo,ids:listaAlumnos?.map(a=>a.id).filter(Boolean)};
+      await this.prepararResultados();
     },
-    generarPDF() {
-      const nodo = document.getElementById("constancia");
-      if (!nodo) return;
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `Registro_${this.previewData.club}.pdf`,
-        image: {
-          type: "jpeg",
-          quality: 0.98
-        },
-        html2canvas: {
-          scale: 2
-        },
-        jsPDF: {
-          orientation: "portrait",
-          unit: "mm",
-          format: "letter"
-        }
-      };
-      if (typeof html2pdf !== "undefined") {
-        html2pdf().set(opt).from(nodo).save();
-      } else {
-        const script = document.createElement("script");
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-        document.head.appendChild(script);
-        script.onload = () => html2pdf().set(opt).from(nodo).save();
-      }
-    },
+    cerrarResultados(){if(this.resultadoUrl)URL.revokeObjectURL(this.resultadoUrl);this.resultadoUrl='';this.resultadoBlob=null;this.previewData=null;this.errorResultados='';},
+    async prepararResultados(){if(!this.previewData||this.generandoResultados)return false;this.generandoResultados=true;this.errorResultados='';try{const blob=await generarResultadosPdf(this.previewData.clubId,{jefeActividades:this.jefesSeleccionados.jefe_actividades_nombre,jefePromocion:this.jefesSeleccionados.jefe_promocion_nombre},this.previewData.ids);if(this.resultadoUrl)URL.revokeObjectURL(this.resultadoUrl);this.resultadoBlob=blob;this.resultadoUrl=URL.createObjectURL(blob);return true;}catch(e){this.errorResultados=e.message||'No se pudo generar el formato.';return false;}finally{this.generandoResultados=false;}},
+    async generarPDF(){if(!await this.prepararResultados())return;const a=document.createElement('a');a.href=this.resultadoUrl;a.download='Resultados_'+this.previewData.club.replace(/[<>:"/\\|?*]/g,'_')+'.pdf';a.click();},
     getNombreJefe(cargo) {
       return (this.jefesSeleccionados[cargo + "_nombre"] || "").toUpperCase();
     },
     async guardarPreferenciaManual(cargo) {
-      await saveConfig("firma_" + cargo, this.jefesSeleccionados[cargo + "_nombre"]);
+      try{if(this.puedeGestionarFormatos)await saveConfig('firma_'+cargo,this.jefesSeleccionados[cargo+'_nombre']);await this.prepararResultados();}catch(e){this.errorResultados=e.message;}
     },
     async loadCargos() {
       const firmas = await getFirmas();
@@ -494,6 +354,7 @@ export default {
     this.refreshInterval = setInterval(() => this.loadAllData(), 30000);
   },
   beforeUnmount() {
+    if(this.resultadoUrl)URL.revokeObjectURL(this.resultadoUrl);
     if (this.refreshInterval) clearInterval(this.refreshInterval);
   }
 };
