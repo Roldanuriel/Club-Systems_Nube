@@ -538,6 +538,8 @@ export default {
           ocupados: r.cupo_ocupado != null ? Number(r.cupo_ocupado) : 0,
           id_responsable: r.id_responsable,
           creado_en: r.creado_en,
+          extemporaneo: r.extemporaneo === true,
+          activo: r.activo !== false,
           monitores: [] // inicializar array vacío para monitores
         }));
 

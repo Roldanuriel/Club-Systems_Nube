@@ -2,7 +2,7 @@
   <section class="document-studio" :data-format="sectionCode" lang="es" spellcheck="true">
     <div class="document-heading"><i :class="'bi bi-'+visual.icono"></i><div><strong>{{visual.titulo}}</strong><span>{{visual.descripcion}}</span></div><small>Word · máx. 5 MB</small></div>
     
-    <div v-if="message" class="alert" :class="failed ? 'alert-danger' : 'alert-success'" role="status">{{ message }}</div>
+    <AvisoGuardado :mensaje="message" :fallo="failed" @cerrar="message=''" />
     <form v-if="manage && !configurationOnly" class="upload-panel row g-3 align-items-end" @submit.prevent="upload">
       <div class="col-md-8"><label class="form-label">Seleccionar archivo</label><input ref="fileInput" type="file" class="form-control" accept=".doc,.docx" @change="file = $event.target.files[0] || null"></div>
       <div class="col-md-4"><button class="btn btn-primary w-100" :disabled="busy || !file">{{ busy ? 'Cargando…' : 'Guardar versión' }}</button></div>
@@ -10,7 +10,7 @@
       <div class="col-12"><details class="quiet-help"><summary>Acerca del archivo</summary><p>Se conserva el nombre y contenido del Word. El Word .docx de evaluación se usa como plantilla para las descargas en PDF. Los demás documentos usan el diseño del sistema.</p></details></div>
     </form>
     <div v-for="template in templates.filter(t=>!sectionCode || t.codigo===sectionCode)" :key="template.codigo" class="active-document">
-      <i class="bi bi-file-earmark-word document-file-icon" aria-hidden="true"></i><div class="active-document-copy"><small>{{template.documento ? 'ARCHIVO VIGENTE' : 'SIN ARCHIVO'}} · {{template.codigo}}</small><strong>{{ template.documento ? 'Documento vigente para esta sección' : 'Carga la primera versión' }}</strong></div>
+      <i class="bi bi-file-earmark-word document-file-icon" aria-hidden="true"></i><div class="active-document-copy"><small>{{template.documento ? 'ARCHIVO VIGENTE' : 'SIN ARCHIVO'}} · {{template.codigo}}</small><strong>{{ template.documento ? template.documento.nombre_original : 'Carga la primera versión' }}</strong></div>
       <button v-if="template.documento" class="btn btn-sm btn-outline-primary ms-2" @click="download(template.documento)">Descargar original</button><button v-if="manage && !configurationOnly && template.documento" class="btn btn-sm btn-outline-danger ms-2" :disabled="busy" @click="remove(template.documento)">Quitar formato</button>
     </div>
     <details v-if="manage && !configurationOnly && documents.some(d=>!sectionCode || d.formato_codigo===sectionCode)" class="document-history"><summary>Versiones anteriores <span>{{documents.filter(d=>!sectionCode || d.formato_codigo===sectionCode).length}}</span></summary>
@@ -50,13 +50,14 @@
 </template>
 
 <script>
+import AvisoGuardado from './AvisoGuardado.vue';
 import { descargarEvaluacionesPdf } from '../servicios/descargar-evaluacion';
 import { getClubs, getDocumentos, getFirmas, saveConfig, uploadDocumento } from '../servicios/api';
 import { request } from '../servicios/peticiones';
 import { authService } from '../servicios/autenticacion';
 import { openDocumentFile } from '../servicios/archivos-documentos';
 import { renderOfficialFormat, renderAllClubFormats } from '../servicios/formatos-oficiales';
-export default {
+export default { components: { AvisoGuardado },
   props: { sectionCode: String, uploadOnly: Boolean, configurationOnly: Boolean, manage: Boolean, clubId: [Number, String] },
   data: () => ({ name: '', destination: 'automatico', file: null, busy: false, loadingData: false, clubData: [], message: '', failed: false, templates: [], documents: [], clubs: [], selectedClub: '', studentId: '', data: null, previewHtml: '',
     details: { instituto: '', lugar: '', fecha: new Date().toLocaleDateString('en-CA'), promotor: '', jefePromocion: '', jefeActividades: '' } }),
@@ -162,4 +163,7 @@ export default {
 
 <style scoped>
 .document-studio{--accent:#3266ba;--soft:#edf4ff;font-family:'Inter','Segoe UI',sans-serif}.document-studio[data-format="003-03"]{--accent:#396a92;--soft:#edf6fb}.document-studio[data-format="003-04"]{--accent:#6256aa;--soft:#f1effc}.document-studio[data-format="003-05"]{--accent:#a0782c;--soft:#fbf6e9}.document-studio[data-format="003-01"]{--accent:#297c86;--soft:#edf8f8}.document-heading{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:16px 18px;border-radius:18px;background:var(--soft)}.document-heading>i{font-size:1.7rem;color:var(--accent)}.document-heading>div{flex:1}.document-heading strong{display:block;font-family:'Manrope',sans-serif;font-size:1rem;color:var(--accent);font-weight:800}.document-heading span{display:block;font-size:.78rem;color:#64768f;margin-top:5px}.document-heading>small{font-size:.7rem;color:#64768f;white-space:nowrap}.upload-panel{margin:0 0 22px;padding:16px 10px 12px;border:1px dashed #cad9ee;border-radius:18px;background:#fafcff}.document-studio .form-label{font-size:.76rem;font-weight:650;color:#3b526f;margin-bottom:8px}.optional{font-size:.66rem;background:#eaf0f8;color:#75869d;border-radius:6px;padding:2px 5px;margin-left:4px;font-weight:400}.document-studio .form-control,.document-studio .form-select{border:1px solid #d6e2f2;border-radius:12px;background:#fff;color:#2e496c;font-size:.85rem;padding:11px 12px;box-shadow:none;transition:border-color .2s,box-shadow .2s}.document-studio .form-control:focus,.document-studio .form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}.document-studio input::file-selector-button{background:var(--soft);color:var(--accent);font-weight:600;border:0;padding:12px}.document-studio .btn{font-size:.78rem;border-radius:11px;padding:10px 14px;font-weight:600;transition:transform .2s,box-shadow .2s}.document-studio .btn-primary{background:var(--accent);border-color:var(--accent)}.document-studio .btn-outline-primary{color:var(--accent);border-color:var(--accent)}.document-studio .btn-outline-primary:hover{background:var(--accent);color:white}.document-studio .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 5px 14px #2b45651a}.active-document{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px;border:1px solid #dce6f2;border-radius:18px;background:#fff;margin-bottom:14px}.document-file-icon{font-size:1.8rem;color:var(--accent);background:var(--soft);padding:10px;border-radius:12px}.active-document-copy{flex:1;min-width:160px}.active-document-copy small{display:block;font-size:.6rem;letter-spacing:.1em;color:var(--accent);margin-bottom:5px}.active-document-copy strong{display:block;font-size:.8rem;color:#344e70;overflow-wrap:anywhere}.quiet-help{font-size:.73rem;color:#72839a}.quiet-help summary{cursor:pointer}.quiet-help p{margin:10px 0;line-height:1.7;max-width:720px}.document-history{margin:12px 0 24px;border:1px solid #e0e8f3;border-radius:12px;padding:12px 16px;font-size:.78rem;color:#64768f}.document-history summary{cursor:pointer}.document-history summary span{padding:2px 7px;background:var(--soft);border-radius:9px;color:var(--accent)}.document-history .list-group-item{font-size:.75rem;border-color:#edf1f7;overflow-wrap:anywhere}.prepare-panel{border-top:1px solid #e2eaf5;padding:24px 0 0;margin-top:20px}.prepare-panel h6{font-family:'Manrope',sans-serif;font-weight:800;color:var(--accent);font-size:1rem}.prepare-hint{font-size:.8rem;color:#71839c;margin-bottom:12px}.document-stats{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:16px;background:var(--soft);border-radius:14px;margin:18px 0}.document-stats span:first-child{flex:1}.document-stats small,.document-stats strong{display:block}.document-stats small{font-size:.65rem;color:#78879c;margin-bottom:4px}.document-stats strong{font-size:.82rem;color:#35506f}@media(max-width:650px){.document-heading{flex-wrap:wrap}.document-heading>small{width:100%;padding-left:40px}.active-document{gap:8px}.active-document .btn{flex:1}.document-stats{gap:16px}.document-studio .btn{min-height:42px}}@media(prefers-reduced-motion:reduce){.document-studio .btn,.document-studio .form-control,.document-studio .form-select{transition:none}.document-studio .btn:hover{transform:none}}
+</style>
+<style scoped>
+.active-document-copy{min-width:0}.active-document-copy strong{display:block;white-space:normal;overflow-wrap:anywhere}
 </style>

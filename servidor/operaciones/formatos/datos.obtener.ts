@@ -1,3 +1,4 @@
+import { preguntasFormatoVigente } from '../../utilidades/preguntas-formato';
 import { requireUser } from '../../utilidades/autenticacion';
 import { obtenerAcreditacion } from '../../utilidades/acreditacion';
 import { db } from '../../utilidades/conexion';
@@ -25,6 +26,6 @@ export default defineEventHandler(async event => {
   const acreditados=await obtenerAcreditacion(undefined,Number(periods[0].id));
   for(const student of students) { const estado=acreditados.find(a=>Number(a.id)===Number(student.id)); student.consecutivas=estado?.consecutivas; student.apto=estado?.apto; student.motivo=estado?.motivo; }
   const [configRows]=await db().execute<any[]>('SELECT valor FROM app_config WHERE clave=?',['evaluacion_config_'+periods[0].id]);
-  return { status: 'success', data: { evaluacion_config:configRows[0]?JSON.parse(configRows[0].valor):null, club: clubs[0], periodo: periods[0], alumnos: students,
+  return { status: 'success', data: { evaluacion_config:await preguntasFormatoVigente(configRows[0]?JSON.parse(configRows[0].valor):null), club: clubs[0], periodo: periods[0], alumnos: students,
     promotor: monitors.length === 1 ? monitors[0].nombre : '' } };
 });

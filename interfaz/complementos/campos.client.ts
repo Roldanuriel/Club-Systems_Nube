@@ -162,6 +162,8 @@ function textoRelacionado(campo: HTMLInputElement | HTMLTextAreaElement): string
 }
 
 function esNumerico(campo: HTMLInputElement): boolean {
+  if (campo.type === 'search' || campo.dataset.numerico === 'false') return false
+  if (/nombre.*(?:control|matr[ií]cula)|(?:buscar|b[uú]squeda|search)/i.test(textoRelacionado(campo))) return false
   if (campo.type === 'number') return true
   if (campo.getAttribute('inputmode') === 'numeric' || campo.getAttribute('inputmode') === 'decimal') return true
   return NUMERICO.test(textoRelacionado(campo))
