@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('databaseSetup',Object.freeze({detect:()=>ipcRenderer.invoke('database-setup:detect'),save:data=>ipcRenderer.invoke('database-setup:save',data),cancel:()=>ipcRenderer.send('database-setup:cancel')}));

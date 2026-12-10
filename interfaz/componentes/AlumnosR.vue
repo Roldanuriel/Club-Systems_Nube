@@ -45,9 +45,10 @@
     </table>
     </div>
 
+    <Teleport to="body">
     <!-- Modal editar (sin Bootstrap) -->
     <div v-if="showEditModal" class="modal-backdrop" @click.self="showEditModal = false">
-      <div class="modal-card">
+      <div class="modal-card" role="dialog" aria-modal="true">
         <div class="modal-header">
           <h5>Modificar alumno</h5>
           <button class="btn-close" @click="showEditModal = false" aria-label="Cerrar"></button>
@@ -59,9 +60,9 @@
             <input v-model="editForm.apellidoP" class="input" placeholder="Apellido paterno" @input="soloTextoEdit('apellidoP')" />
             <input v-model="editForm.apellidoM" class="input" placeholder="Apellido materno" @input="soloTextoEdit('apellidoM')" />
 
-            <select v-model="editForm.carrera" class="input">
+            <select v-model="editForm.carreraId" class="input">
               <option disabled value="">Selecciona carrera</option>
-              <option v-for="c in carreras" :key="c.id">{{ c.nombre }}</option>
+              <option v-for="c in carreras" :key="c.id" :value="Number(c.id)">{{ c.nombre }}</option>
             </select>
 
             <select v-model="editForm.semestre" class="input">
@@ -80,7 +81,7 @@
         </div>
         <div class="modal-footer modal-actions">
           <button class="btn btn-light" @click="showEditModal = false">Cancelar</button>
-          <button class="btn btn-primary" @click="updateRegistered" :disabled="loading">Actualizar</button>
+          <button class="btn btn-primary" @click="updateRegistered" :disabled="loading" :aria-busy="loading">{{ loading ? 'Guardando…' : 'Actualizar' }}</button>
         </div>
       </div>
     </div>
@@ -102,9 +103,10 @@
       </div>
     </div>
 
+    </Teleport>
     <!-- Mensajes simples -->
-    <div v-if="toastMsg" class="toast-local success">{{ toastMsg }}</div>
-    <div v-if="errorMsg" class="toast-local error">{{ errorMsg }}</div>
+    <AvisoGuardado :mensaje="toastMsg" @cerrar="toastMsg = ''" />
+    <AvisoGuardado :mensaje="errorMsg" fallo @cerrar="errorMsg = ''" />
   </div>
 </template>
 
@@ -112,9 +114,10 @@
 import { updateAlumno, deleteAlumno } from '../servicios/api';
 import { nombreCompleto as nombreCompletoTexto } from '../servicios/nombres';
 import SelectorClub from './SelectorClub.vue';
+import AvisoGuardado from './AvisoGuardado.vue';
 export default {
   name: 'AlumnosR',
-  components: { SelectorClub },
+  components: { SelectorClub, AvisoGuardado },
   props: {
     alumnos: {
       type: Array,
@@ -200,24 +203,27 @@ export default {
     soloTextoEdit(campo) {
       this.editForm[campo] = this.normalizarTexto(this.editForm[campo]);
     },
+    normalizarNumeroEdit(valor, campo) {
+      const texto = String(valor ?? '').normalize('NFKC');
+      return campo === 'telefono' ? texto.replace(/[\s\u200B-\u200D\uFEFF()\-]/g, '') : texto.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+    },
     alertaNumericaEdit(campo) {
-      if (/[^\d]/.test(String(this.editForm[campo] ?? ''))) {
-        this.errorEdit = 'Este campo es solo numérico';
-      } else if (this.errorEdit === 'Este campo es solo numérico') {
-        this.errorEdit = '';
-      }
+      const valor = this.normalizarNumeroEdit(this.editForm[campo], campo);
+      const mensaje = campo === 'control' ? 'El número de control solo debe contener números' : 'El teléfono solo debe contener números';
+      if (/[^\d]/.test(valor)) this.errorEdit = mensaje;
+      else if (this.errorEdit === mensaje || this.errorEdit === 'Este campo es solo numérico') this.errorEdit = '';
     },
     limpiarNumericoEdit(campo) {
-      this.editForm[campo] = String(this.editForm[campo] ?? '').replace(/\D/g, '');
-      if (this.errorEdit === 'Este campo es solo numérico') this.errorEdit = '';
+      this.editForm[campo] = this.normalizarNumeroEdit(this.editForm[campo], campo);
+      this.alertaNumericaEdit(campo);
     },
     showToast(msg) {
       this.toastMsg = msg;
-      setTimeout(() => this.toastMsg = '', 2500);
+
     },
     showError(msg) {
       this.errorMsg = msg;
-      setTimeout(() => this.errorMsg = '', 3500);
+
     },
     displayCarrera(nombre) {
       return this.carreraAlias[nombre] || nombre || '';
@@ -233,21 +239,27 @@ export default {
         : this.clubs.find(c => norm(c.nombre) === norm(a?.club));
       this.editForm = {
         ...a,
+        carreraId: Number(a?.carrera_id) || Number(this.carreras.find(c => c.nombre === a?.carrera)?.id) || '',
         apellidoP: a?.apellidoP || '',
         apellidoM: a?.apellidoM || '',
-        telefono: a?.telefono || '',
+        control: this.normalizarNumeroEdit(a?.control ?? a?.numeroControl, 'control'),
+        telefono: this.normalizarNumeroEdit(a?.telefono, 'telefono'),
         clubId: found ? found.id : (idClub ?? ''),
         club: found ? found.nombre : (a?.club || '')
       };
       this.showEditModal = true;
     },
     async updateRegistered() {
+      if (this.loading) return;
+      this.errorMsg = '';
+      this.toastMsg = '';
       if (!this.editForm || !this.editForm.id) {
         return this.showError('Alumno sin id para actualizar');
       }
       for (const campo of ['control', 'telefono']) {
+        this.editForm[campo] = this.normalizarNumeroEdit(this.editForm[campo], campo);
         if (/[^\d]/.test(String(this.editForm[campo] ?? ''))) {
-          this.errorEdit = 'Este campo es solo numérico';
+          this.errorEdit = campo === 'control' ? 'El número de control solo debe contener números' : 'El teléfono solo debe contener números';
           return;
         }
       }
@@ -263,8 +275,8 @@ export default {
       try {
         this.loading = true;
         const id_club = this.editForm.clubId ? Number(this.editForm.clubId) : null;
-        const carObj = Array.isArray(this.carreras) ? this.carreras.find(c => c.nombre === this.editForm.carrera) : null;
-        const carrera_id = carObj && carObj.id ? carObj.id : null;
+        const carObj = Array.isArray(this.carreras) ? this.carreras.find(c => Number(c.id) === Number(this.editForm.carreraId)) : null;
+        const carrera_id = Number(this.editForm.carreraId);
         const payload = {
           nombre: this.editForm.nombre,
           apellidoP: this.editForm.apellidoP,
@@ -276,6 +288,8 @@ export default {
           id_club
         };
         await updateAlumno(this.editForm.id, payload);
+        this.showEditModal = false;
+        this.showToast('Alumno actualizado correctamente');
         const clubName = Array.isArray(this.clubs) && id_club ? this.clubs.find(c => Number(c.id) === id_club)?.nombre || this.editForm.club : this.editForm.club;
         this.$emit('update-alumno', {
           index: this.editingIndex,
@@ -288,7 +302,8 @@ export default {
         this.showEditModal = false;
         this.showToast('Alumno actualizado en BD');
       } catch (e) {
-        this.showError(e.message || 'Error al actualizar alumno');
+        this.errorEdit = e.message || 'No se pudo actualizar el alumno';
+        this.showError(this.errorEdit);
       } finally {
         this.loading = false;
       }
@@ -352,9 +367,10 @@ export default {
 .club-selector-wrapper > label { font-size: 0.8rem; font-weight: 600; color: #2b466e; }
 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 2000; }
-.modal-card { width: min(800px, 95%); background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: flex; flex-direction: column; }
+.modal-card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; min-height: 0; width: min(800px, calc(100% - 24px)); background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: flex; flex-direction: column; }
 .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #eee; }
-.modal-body { padding: 14px; }
+.modal-body { padding: 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.modal-header, .modal-footer { flex: 0 0 auto; background: #fff; }
 .modal-footer { padding: 10px 14px; display: flex; justify-content: flex-end; border-top: 1px solid #eee; }
 .modal-actions { gap: 10px; }
 
@@ -397,7 +413,7 @@ export default {
 @media (max-width: 900px) {
   .toolbar { flex-wrap: wrap; gap: 10px; }
 
-  .modal-card { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); overflow-y: auto; }
+  .modal-card { width: calc(100% - 24px); }
 }
 @media (max-width: 576px) {
   .student-search { flex-wrap: wrap; }

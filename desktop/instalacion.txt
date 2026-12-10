@@ -1,0 +1,19 @@
+CLUB SYSTEMS — INSTALACIÓN
+
+Aplicación para Windows de 64 bits con asistente de conexión a PostgreSQL.
+
+EN LA OTRA COMPUTADORA
+1. Instala PostgreSQL y restaura club_systems_inicial.backup en una base nueva llamada club_systems.
+2. Ejecuta ClubSystems-Setup.exe e instala Club Systems.
+3. Abre Club Systems desde el Escritorio.
+4. El asistente buscará PostgreSQL en esta computadora. Escribe la contraseña de PostgreSQL que utilizas en pgAdmin.
+5. Pulsa Comprobar y guardar. Si los datos son correctos, se abrirá la pantalla de acceso.
+
+No necesitas crear ni editar archivos .env. La contraseña de conexión se guarda protegida por Windows para este usuario del equipo.
+Si usas otro puerto, usuario o nombre de base, abre Opciones de conexión en el asistente.
+Si la conexión deja de funcionar, el asistente volverá a aparecer para corregirla.
+
+La contraseña de PostgreSQL NO es la contraseña de Super001.
+Este asistente no instala PostgreSQL, no restaura el respaldo y no borra ni reemplaza registros.
+Para generar PDF a partir de las plantillas, instala Microsoft Word o LibreOffice.
+Conserva tus respaldos y documentos. No restaures un respaldo encima de una base que contenga datos que quieras conservar.

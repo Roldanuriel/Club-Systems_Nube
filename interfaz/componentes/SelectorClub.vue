@@ -18,7 +18,7 @@
       </div>
       <div class="asistente-type-info">
         <span class="asistente-type-name">{{ club.nombre }}</span>
-        <span class="asistente-type-desc">{{ etiquetaTipo(club) }} Â· {{ disponible(club) }} lugares disponibles</span>
+        <span class="asistente-type-desc">{{ etiquetaTipo(club) }} · {{ disponible(club) }} lugares disponibles</span>
       </div>
       <div class="asistente-type-radio" :class="{ 'asistente-radio-checked': esSeleccionado(club) }">
         <div class="asistente-radio-dot"></div>
@@ -60,7 +60,7 @@ export default {
       const tipo = String(club.tipo || '').toUpperCase();
       if (tipo === 'DEPORTIVO') return 'Deportivo';
       if (tipo === 'CULTURAL') return 'Cultural';
-      return tipo || 'Sin categorÃ­a';
+      return tipo || 'Sin categoría';
     },
     disponible(club) {
       const cupo = Number(club.cupo ?? club.cupo_limite ?? 0);
@@ -76,7 +76,7 @@ export default {
 <style scoped src="./AsistenteRegistro.css"></style>
 <style scoped>
 .selector-club {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
 }
 .selector-club-card {
   width: 100%;
