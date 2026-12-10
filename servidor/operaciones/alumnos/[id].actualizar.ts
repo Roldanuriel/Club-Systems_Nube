@@ -19,7 +19,7 @@ export default defineEventHandler(async event => {
   const validatedBody = requestSchema.safeParse(await readBody(event));
   if (!validatedBody.success) throw createError({
     statusCode: 422,
-    statusMessage: 'Datos del alumno inválidos'
+    statusMessage: 'Revisa: ' + [...new Set(validatedBody.error.issues.map(issue => ({nombre:'nombre',apellidoP:'apellido paterno',apellidoM:'apellido materno',numeroControl:'número de control (8 dígitos)',telefono:'teléfono (7 a 15 dígitos)',carrera_id:'carrera',semestre_id:'semestre',id_club:'club'}[String(issue.path[0])] || 'datos del alumno')))].join(', ')
   });
   if (currentUser.rol === 'MONITOR' && validatedBody.data.id_club && Number(currentUser.club_asignado) !== validatedBody.data.id_club) throw createError({
     statusCode: 403,

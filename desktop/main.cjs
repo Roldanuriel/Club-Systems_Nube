@@ -20,6 +20,7 @@ app.setAppUserModelId('com.clubsystems.desktop');
 let backendProcess;
 let mainWindow;
 let stopping = false;
+let initializing = false;
 
 function loadDatabaseConfiguration() {
   const configPaths = app.isPackaged
@@ -224,7 +225,9 @@ async function selectDiscoveredServer() {
   }
 }
 async function startApplication() {
+  initializing=true;
   loadDatabaseConfiguration();
+  if(app.isPackaged && !await require('./database-setup.cjs').ensureDatabase(app)){initializing=false;app.quit();return;}
   networkConfig=null;
   bindAddress='127.0.0.1';
   const port=await reservePort();
@@ -232,6 +235,7 @@ async function startApplication() {
   const address='http://127.0.0.1:'+port;
   await waitForServer(address,backendProcess);
   await createMainWindow(address);
+  initializing=false;
 }
 
 app.whenReady().then(startApplication).catch(error => {
@@ -248,13 +252,13 @@ app.on('before-quit', () => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
+  if (!initializing && process.platform !== 'darwin') {
     app.quit();
   }
 });
 
 app.on('activate', () => {
-  if (BrowserWindow.getAllWindows().length === 0 && !stopping) {
+  if (BrowserWindow.getAllWindows().length === 0 && !stopping && !initializing) {
     startApplication().catch(error => {
       console.error(error);
       dialog.showErrorBox('No se pudo iniciar Club Systems', error.stack || String(error));

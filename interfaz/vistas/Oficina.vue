@@ -599,13 +599,14 @@ export default {
             ? (this.clubs || []).find(c => Number(c.id) === idClub)
             : (this.clubs || []).find(c => norm(c.nombre) === norm(r.club));
           const idClubResuelto = clubObj ? Number(clubObj.id) : idClub;
-          const carreraObj = Array.isArray(this.carreras) ? this.carreras.find(c => c.id === Number(r.carrera_id)) : null;
+          const carreraObj = Array.isArray(this.carreras) ? this.carreras.find(c => Number(c.id) === Number(r.carrera_id)) : null;
           return {
             id: r.id,
             nombre: r.nombre,
             apellidoP: r.apellidoP,
             apellidoM: r.apellidoM,
             carrera: carreraObj ? carreraObj.nombre : '',
+            carrera_id: r.carrera_id,
             semestre: r.semestre_id ?? '',
             control: r.numeroControl,
             telefono: r.telefono || '',
