@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container" :class="{ 'tema-admin': isAdmin || isSuperAdmin }" lang="es" spellcheck="true">
+  <div class="app-container" :class="{ 'tema-admin': isAdmin || isSuperAdmin, 'tema-superadmin': isSuperAdmin, 'tema-admin-rol': isAdmin && !isSuperAdmin }" lang="es" spellcheck="true">
     <!-- Mobile Hamburger Toggle -->
     <button 
       class="sidebar-toggle-mobile" 
@@ -43,212 +43,26 @@
       :class="{ 'sidebar-collapsed': sidebarCollapsed, 'sidebar-oculto': menuOculto, 'sidebar-mobile-open': sidebarOpen, 'sidebar-admin': isAdmin, 'sidebar-superadmin': isSuperAdmin }"
     >
       <div class="sidebar-inner">
-        <header class="compact-identity"><div class="brand-symbol" aria-hidden="true"><i class="bi bi-layers"></i></div><div v-if="!sidebarCollapsed" class="identity-copy"><strong>Club Systems</strong><small>Gestión escolar</small></div><button v-if="!isMobile" class="identity-toggle" @click="menuOculto = !menuOculto" :aria-label="menuOculto ? 'Mostrar menú' : 'Ocultar menú'" :title="menuOculto ? 'Mostrar menú' : 'Ocultar menú'"><i class="bi" :class="menuOculto ? 'bi-list' : 'bi-layout-sidebar'"></i></button></header>
+        <header class="compact-identity"><div class="brand-symbol" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></div><div v-if="!sidebarCollapsed" class="identity-copy"><strong>SIAE</strong><small>Sistema Integral para Actividades Extraescolares</small></div><button v-if="!isMobile" class="identity-toggle" @click="menuOculto = !menuOculto" :aria-label="menuOculto ? 'Mostrar men?' : 'Ocultar men?'" :title="menuOculto ? 'Mostrar men?' : 'Ocultar men?'"><i class="bi" :class="menuOculto ? 'bi-layout-sidebar-inset' : 'bi-layout-sidebar'"></i></button></header>
           <div class="account-summary"><span class="identity-mark">{{ getUserInitials() }}</span><div v-if="!sidebarCollapsed"><strong>{{ usuarioActual.nombre }} {{ usuarioActual.apellidoP }}</strong><small>{{ isSuperAdmin ? 'Superadministrador' : 'Administración' }}</small></div></div>
         <!-- Navigation Menu -->
-        <nav v-if="isSuperAdmin" class="school-navigation" aria-label="Menú del superadministrador">
-          <section v-for="(grupo,indice) in menuEscolar" :key="grupo[0]" class="school-navigation-group">
-            <button class="group-toggle" :aria-expanded="grupoAbierto===grupo[0]" :aria-controls="'grupo-'+indice" :title="grupo[0]" @click="abrirGrupo(grupo[0])"><i :class="'bi bi-'+grupo[1][0][2]"></i><span v-if="!sidebarCollapsed">{{ grupo[0] }}</span><i v-if="!sidebarCollapsed" class="bi bi-chevron-down group-chevron" :class="{rotated:grupoAbierto===grupo[0]}"></i></button>
-            <div :id="'grupo-'+indice" class="group-reveal" :class="{expanded:grupoAbierto===grupo[0]}"><div class="group-items" :inert="grupoAbierto!==grupo[0]"><button v-for="item in grupo[1]" :key="item[0]" :title="item[1]" :aria-current="currentView===item[0] ? 'page' : undefined" :class="{selected:currentView===item[0]}" @click="setView(item[0])"><i :class="'bi bi-'+item[2]"></i><span v-if="!sidebarCollapsed">{{ item[1] }}</span></button></div></div>
+        <nav v-if="isSuperAdmin || isAdmin" class="school-navigation" aria-label="Men? de administraci?n">
+          <section v-for="(grupo,indice) in menuVisible" :key="grupo[0]" class="school-navigation-group">
+            <button class="group-toggle" :aria-expanded="grupoAbierto===grupo[0]" :aria-controls="'grupo-'+indice" :title="grupo[0]" @click="abrirGrupo(grupo[0])">
+              <i :class="'bi bi-'+grupo[1][0][2]"></i>
+              <span v-if="!sidebarCollapsed">{{ grupo[0] }}</span>
+              <i v-if="!sidebarCollapsed" class="bi bi-chevron-down group-chevron" :class="{rotated:grupoAbierto===grupo[0]}"></i>
+            </button>
+            <div :id="'grupo-'+indice" class="group-reveal" :class="{expanded:grupoAbierto===grupo[0]}">
+              <div class="group-items" :inert="grupoAbierto!==grupo[0]">
+                <button v-for="item in grupo[1]" :key="item[0]" :title="item[1]" :aria-current="currentView===item[0] ? 'page' : undefined" :class="{selected:currentView===item[0]}" @click="setView(item[0])">
+                  <i :class="'bi bi-'+item[2]"></i>
+                  <span v-if="!sidebarCollapsed">{{ item[1] }}</span>
+                </button>
+              </div>
+            </div>
           </section>
         </nav>
-        <nav v-else class="nav-menu" @click="handleNavMenuClick">
-         <div class="menu-section menu-section-open">
-             <span class="menu-section-title" v-if="!sidebarCollapsed" @click="toggleMenuSectionFromLabel">Gestión <span class="section-chevron">⌄</span></span>
-             
-             <a
-               v-if="isSuperAdmin"
-               class="nav-item" 
-               :class="{ 'nav-item-active': currentView === 'Gestion' }"
-               @click.prevent="setView('Gestion')"
-             >
-               <span class="nav-icon">
-                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                   <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round"/>
-                   <circle cx="9" cy="7" r="4" stroke-linecap="round"/>
-                   <path d="M23 21v-2a4 4 0 00-3-3.87" stroke-linecap="round"/>
-                   <path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round"/>
-                 </svg>
-               </span>
-               <span class="nav-label" v-if="!sidebarCollapsed">Usuarios</span>
-               <span class="nav-active-indicator" v-if="currentView === 'Gestion' && !sidebarCollapsed"></span>
-             </a>
-
-             <a
-               v-if="isSuperAdmin || isAdmin"
-               class="nav-item" 
-               :class="{ 'nav-item-active': currentView === 'Dashboard' }"
-               @click.prevent="setView('Clubes')"
-             >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" stroke-linecap="round"/>
-                  <rect x="7" y="3" width="10" height="18" rx="2" stroke="none" fill="currentColor" opacity="0.15"/>
-                  <path d="M12 9h.01" stroke-linecap="round"/>
-                  <path d="M12 12h.01" stroke-linecap="round"/>
-                  <path d="M12 15h.01" stroke-linecap="round"/>
-                  <path d="M12 18h.01" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Clubs</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Dashboard' && !sidebarCollapsed"></span>
-            </a>
-          </div>
-
-           <div class="menu-section">
-             <span class="menu-section-title" v-if="!sidebarCollapsed" @click="toggleMenuSectionFromLabel">Alumnos <span class="section-chevron">⌄</span></span>
-            
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'AlumnosSR' }"
-              @click.prevent="setView('AlumnosSR')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round"/>
-                  <path d="M12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round"/>
-                  <circle cx="19" cy="6" r="3" fill="#f59e0b" stroke="none"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Sin registrar</span>
-              <span class="nav-badge" v-if="!sidebarCollapsed">Pendiente</span>
-              <span class="nav-active-indicator" v-if="currentView === 'AlumnosSR' && !sidebarCollapsed"></span>
-            </a>
-
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'AlumnosR' }"
-              @click.prevent="setView('AlumnosR')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round"/>
-                  <circle cx="9" cy="7" r="4" stroke-linecap="round"/>
-                  <path d="M23 21v-2a4 4 0 00-3-3.87" stroke-linecap="round"/>
-                  <path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round"/>
-                  <path d="M8 13v.01" stroke-linecap="round"/>
-                  <path d="M12 13v.01" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Registrados</span>
-              <span class="nav-active-indicator" v-if="currentView === 'AlumnosR' && !sidebarCollapsed"></span>
-            </a>
-          </div>
-
-          <div class="menu-section">
-            <span class="menu-section-title" v-if="!sidebarCollapsed">Académico</span>
-            
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'Evaluaciones' }"
-              @click.prevent="setView('Evaluaciones')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke-linecap="round"/>
-                  <polyline points="14,2 14,8 20,8" stroke-linecap="round"/>
-                  <line x1="16" y1="13" x2="8" y2="13" stroke-linecap="round"/>
-                  <line x1="16" y1="17" x2="8" y2="17" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Evaluaciones</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Evaluaciones' && !sidebarCollapsed"></span>
-            </a>
-
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'Periodos' }"
-              @click.prevent="setView('Periodos')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-linecap="round"/>
-                  <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
-                  <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
-                  <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
-                  <circle cx="12" cy="16" r="2" fill="#10b981" stroke="none"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Periodos</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Periodos' && !sidebarCollapsed"></span>
-            </a>
-
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'Reinscripciones' }"
-              @click.prevent="setView('Reinscripciones')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="17,1 21,5 17,9" stroke-linecap="round"/>
-                  <polyline points="7,23 3,19 7,15" stroke-linecap="round"/>
-                  <path d="M3.51 9a9 9 0 0114.85-3.36L21 9" stroke-linecap="round"/>
-                  <path d="M20.49 15a9 9 0 01-14.85 3.36L3 15" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Reinscripciones</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Reinscripciones' && !sidebarCollapsed"></span>
-            </a>
-
-            <a
-              class="nav-item"
-              :class="{ 'nav-item-active': currentView === 'Registros' }"
-              @click.prevent="setView('Registros')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Registros</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Registros' && !sidebarCollapsed"></span>
-            </a>
-          </div>
-
-          <div class="menu-section">
-            <span class="menu-section-title" v-if="!sidebarCollapsed" @click="toggleMenuSectionFromLabel">Reportes <span class="section-chevron">⌄</span></span>
-            
-
-
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'Constancias' }"
-              @click.prevent="setView('Constancias')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke-linecap="round"/>
-                  <polyline points="14,2 14,8 20,8" stroke-linecap="round"/>
-                  <path d="M9 15l2 2 4-4" stroke-linecap="round" stroke-width="2.5"/>
-                  <rect x="7" y="4" width="10" height="16" rx="2" fill="currentColor" opacity="0.08"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Constancias</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Constancias' && !sidebarCollapsed"></span>
-            </a>
-          </div>
-
-           <div v-if="isSuperAdmin" class="menu-section">
-             <span class="menu-section-title" v-if="!sidebarCollapsed" @click="toggleMenuSectionFromLabel">Sistema <span class="section-chevron">⌄</span></span>
-            
-            <a 
-              class="nav-item" 
-              :class="{ 'nav-item-active': currentView === 'Auditoria' }"
-              @click.prevent="setView('Auditoria')"
-            >
-              <span class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
-                  <path d="M12 6v6l4 2" stroke-linecap="round"/>
-                  <circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.2"/>
-                </svg>
-              </span>
-              <span class="nav-label" v-if="!sidebarCollapsed">Auditoría</span>
-              <span class="nav-active-indicator" v-if="currentView === 'Auditoria' && !sidebarCollapsed"></span>
-            </a>
-          </div>
-        </nav>
-
         <!-- Logout Button -->
         <div class="logout-section">
 
@@ -363,6 +177,14 @@ export default {
     },
     isAdmin() {
       return (this.usuarioActual.rol || this.usuarioActual.tipo) === 'ADMIN';
+    },
+    menuVisible() {
+      // ADMIN: mismo men?/animaci?n que superadmin, pero sin opciones exclusivas.
+      // "Configuraci?n escolar" (Periodos) solo superadmin.
+      const permitidas = new Set(['AlumnosSR','AlumnosR','Clubes','Listas','Evaluaciones','Reinscripciones','Pagos','Adeudos','Constancias','Solicitudes','HistorialClubes']);
+      return this.menuEscolar
+        .map(grupo => [grupo[0], grupo[1].filter(item => this.isSuperAdmin || permitidas.has(item[0]))])
+        .filter(grupo => grupo[1].length > 0);
     }
   },
   data() {
@@ -377,7 +199,7 @@ export default {
       usuarioActualImageError: false,
       currentView: "Dashboard",
       toastVisible:false,errorVisible:false,toastTimer:null,errorTimer:null,
-      grupoAbierto:"",
+      grupoAbierto:"Gesti?n de alumnos",
       menuEscolar:[["Administración de usuarios",[["Gestion","Todos los usuarios","people"]]],["Gestión de alumnos",[["AlumnosSR","Carga de alumnos","person-plus"],["AlumnosR","Listado de alumnos","people-fill"],["Clubes","Clubes","grid"]]],["Procesos escolares",[["Listas","Listas","list-check"],["Evaluaciones","Evaluaciones","clipboard-check"],["Reinscripciones","Reinscripciones","arrow-repeat"]]],["Gestión financiera",[["Pagos","Registro de pagos","receipt"],["Adeudos","Adeudos","wallet2"]]],["Control escolar",[["Constancias","Emisión de constancias","file-earmark-check"],["Solicitudes","Solicitudes de constancias","file-earmark-text"],["HistorialClubes","Historial de clubes","clock-history"]]],["Configuración escolar",[["Periodos","Periodos escolares","calendar3"]]],["Gestión documental",[["CargaFormatos","Carga de formatos","cloud-upload"]]],["Configuración",[["Auditoria","Auditoría","shield-check"],["ConfiguracionHorarios","Días y horarios","calendar2-week"],["ConfiguracionDocumental","Configuración documental","file-earmark-text"],["ConfiguracionSistema","Configuración del sistema","sliders"]]]],
       clubs: [],
       clubsCargados: false,
@@ -476,8 +298,8 @@ export default {
       }
     },
     setView(view) {
-      if(['CargaFormatos','ConfiguracionDocumental','ConfiguracionHorarios','ConfiguracionSistema'].includes(view)&&!this.isSuperAdmin)return;
-      const grupo=this.menuEscolar.find(g=>g[1].some(i=>i[0]===view));if(grupo)this.grupoAbierto=grupo[0];
+      if(['CargaFormatos','ConfiguracionDocumental','ConfiguracionHorarios','ConfiguracionSistema','Periodos'].includes(view)&&!this.isSuperAdmin)return;
+      const grupo=this.menuVisible.find(g=>g[1].some(i=>i[0]===view));if(grupo)this.grupoAbierto=grupo[0];
       if (view === 'Gestion' && !this.isSuperAdmin) {
         this.showError('Solo el superadministrador puede gestionar usuarios');
         return;
@@ -904,10 +726,11 @@ export default {
     const usuarioValido = await this.cargarUsuarioActual();
     if (!usuarioValido) return;
     await this.loadClubs();
+    await this.loadCatalogos();
     await this.loadUsuarios();
     await this.loadAlumnos();
     await this.cargarPeriodoActivo();
-    await this.loadAuditoria();
+    if (this.isSuperAdmin) await this.loadAuditoria();
 
     // Auto-refresh cada 10 segundos
     this.autoRefreshInterval = setInterval(async () => {

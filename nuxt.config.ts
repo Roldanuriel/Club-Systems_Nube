@@ -3,6 +3,18 @@ import { lstat, readlink } from 'node:fs/promises'
 
 export default defineNuxtConfig({
   ssr: false,
+  app: {
+    head: {
+      htmlAttrs: { lang: 'es' },
+      charset: 'utf-8',
+      viewport: 'width=device-width, initial-scale=1',
+      title: 'SIAE - Sistema Integral para Actividades Extraescolares',
+      meta: [
+        { name: 'description', content: 'Sistema Integral para Actividades Extraescolares' },
+        { name: 'format-detection', content: 'telephone=no' }
+      ]
+    }
+  },
   devServer: { host: '127.0.0.1' },
   srcDir: 'interfaz/',
   serverDir: 'servidor/',
@@ -20,7 +32,7 @@ export default defineNuxtConfig({
     databasePort: Number(process.env.PG_PORT || 5432),
     databaseUser: process.env.PG_USER || 'postgres',
     databasePassword: process.env.PG_PASSWORD || '',
-    databaseName: process.env.PG_DATABASE || 'club_systems',
+    databaseName: process.env.PG_DATABASE || 'SIAE',
     databaseSslCa: process.env.PG_SSL_CA || '',
     tokenPepper: process.env.TOKEN_PEPPER || '',
     public: { appName: 'SIRCE' }

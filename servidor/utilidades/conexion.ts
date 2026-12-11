@@ -4,6 +4,21 @@ const {
 } = pg;
 type QueryParams = Array<unknown>;
 import { normalizeRows, normalizeSql, normalizeError } from './compatibilidad-sql';
+
+function asString(value: unknown) {
+  if (value === undefined || value === null) return undefined;
+  const text = String(value);
+  return text;
+}
+
+function safeDbError(error: unknown) {
+  const err = error as Record<string, unknown> | undefined;
+  const code = typeof err?.code === 'string' ? err.code : undefined;
+  const message = error instanceof Error ? error.message : String(error);
+  // Never include password/connection string.
+  return { code, message };
+}
+
 class PgConnection {
   constructor(private readonly client: PoolClient | pg.Pool) {}
   async execute<T = unknown>(sql: string, params: QueryParams = []): Promise<[T, unknown[]]> {
@@ -32,17 +47,22 @@ function databasePool() {
     compatibilityPool
   };
   const config = useRuntimeConfig();
+  const password = asString(config.databasePassword);
   pool = new Pool({
-    host: config.databaseHost,
+    host: asString(config.databaseHost) || '127.0.0.1',
     port: Number(config.databasePort),
-    user: config.databaseUser,
-    password: config.databasePassword || undefined,
-    database: config.databaseName,
+    user: asString(config.databaseUser) || 'postgres',
+    // pg requires password as string. Nitro/destr can coerce numeric env values to numbers.
+    password: password === undefined ? undefined : password,
+    database: asString(config.databaseName) || 'SIAE',
     max: 10,
     ssl: config.databaseSslCa ? {
-      ca: config.databaseSslCa,
+      ca: asString(config.databaseSslCa),
       rejectUnauthorized: true
     } : undefined
+  });
+  pool.on('error', (error) => {
+    console.error('[db] pool error', safeDbError(error));
   });
   compatibilityPool = new PgConnection(pool);
   return {

@@ -229,6 +229,7 @@ export const authService = {
     sessionStorage.removeItem('usuarioId');
     sessionStorage.removeItem('usuarioNombre');
     sessionStorage.removeItem('usuarioTipo');
+    sessionStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
   },
   getActiveSessions: async () => {

@@ -1,19 +1,28 @@
-CLUB SYSTEMS — INSTALACIÓN
+CLUB SYSTEMS - INSTALACIÓN
 
-Aplicación para Windows de 64 bits con asistente de conexión a PostgreSQL.
+Esta versión instala la aplicación y detecta/configura la base de datos local automáticamente cuando es posible.
 
-EN LA OTRA COMPUTADORA
-1. Instala PostgreSQL y restaura club_systems_inicial.backup en una base nueva llamada club_systems.
-2. Ejecuta ClubSystems-Setup.exe e instala Club Systems.
-3. Abre Club Systems desde el Escritorio.
-4. El asistente buscará PostgreSQL en esta computadora. Escribe la contraseña de PostgreSQL que utilizas en pgAdmin.
-5. Pulsa Comprobar y guardar. Si los datos son correctos, se abrirá la pantalla de acceso.
+USO NORMAL (una sola computadora)
+1. Instala PostgreSQL 17/18 en Windows (una sola vez).
+2. Restaura la base SIAE en PostgreSQL (pgAdmin: crear base SIAE y restaurar el respaldo .sql/.backup).
+3. Ejecuta ClubSystems-Setup.exe.
+4. Abre Club Systems.
+5. Si la app detecta PostgreSQL y la base SIAE, entra sola. Si no, te pedirá solo la contraseña de PostgreSQL para guardar la conexión en este equipo.
 
-No necesitas crear ni editar archivos .env. La contraseña de conexión se guarda protegida por Windows para este usuario del equipo.
-Si usas otro puerto, usuario o nombre de base, abre Opciones de conexión en el asistente.
-Si la conexión deja de funcionar, el asistente volverá a aparecer para corregirla.
+IMPORTANTE
+- No necesitas configurar IP manualmente para usar la app en la misma computadora.
+- La contraseña que pide el asistente es la de PostgreSQL (pgAdmin), no la de Super001.
+- La configuración se guarda protegida en este equipo.
 
-La contraseña de PostgreSQL NO es la contraseña de Super001.
-Este asistente no instala PostgreSQL, no restaura el respaldo y no borra ni reemplaza registros.
-Para generar PDF a partir de las plantillas, instala Microsoft Word o LibreOffice.
-Conserva tus respaldos y documentos. No restaures un respaldo encima de una base que contenga datos que quieras conservar.
+MODO SERVIDOR EN RED LOCAL (para que otras PCs entren)
+- El equipo servidor debe tener PostgreSQL + la base SIAE + Club Systems.
+- Abre Club Systems en el servidor y vincúlalo como Servidor (red local). El sistema anunciará el servidor por la red local.
+- Si cambia la IP por cambio de red/router, los clientes vinculados lo vuelven a localizar por descubrimiento automático (misma red local).
+- Permite Club Systems en Firewall de Windows (red privada). No uses red pública.
+
+MODO CLIENTE (otra computadora)
+- Instala Club Systems.
+- Vincula el equipo como Cliente con el archivo de vinculación del servidor.
+- El cliente buscará el servidor automáticamente en la red local (sin configurar IP manual).
+
+Este instalador no borra datos ni restaura respaldos sobre una base existente.
